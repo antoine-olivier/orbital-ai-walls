@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orbital AI hits a wall</title>
+<meta name="description" content="Drag the power of an orbital AI fleet and watch it grow until no design passes. One dot, one satellite, computed live in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Orbital AI hits a wall">
+<meta property="og:description" content="Drag the power. One dot, one satellite. Watch the fleet grow until no design passes.">
+<!-- X needs absolute URLs: replace https://example.com with your domain. -->
+<meta property="og:image" content="https://orbital-ai-walls.pages.dev/assets/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M0 0h16v16H0z'/%3E%3Ccircle cx='8' cy='8' r='5.4' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='4' r='1.8' fill='%23ffd9a0'/%3E%3C/svg%3E">
+<link rel="preload" href="./assets/IBMPlexSans-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/IBMPlexMono-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/earth-lights.webp" as="image">
+<link rel="stylesheet" href="./styles.css">
+<script defer src="./js/gl.js"></script>
+<script defer src="./js/i18n.js"></script>
+<script defer src="./js/orbit-scene.js"></script>
+<script defer src="./js/story-scenes.js"></script>
+<script defer src="./js/core.js"></script>
+<script defer src="./js/app.js"></script>
+</head>
+
+<!-- Set data-repo to your public repository URL to show the source link. -->
+<body data-repo="https://github.com/antoine-olivier/orbital-ai-walls">
+
+<div class="read-progress" aria-hidden="true"><i id="read-progress-bar"></i></div>
+
+<nav class="chapter-rail" id="chapter-rail" aria-label="Page sections">
+  <a href="#top" class="ch-dot" data-sec="top" aria-current="true"><span data-i18n="ch1">Globe</span></a>
+  <a href="#burnup" class="ch-dot" data-sec="burnup"><span data-i18n="ch2">Re-entry</span></a>
+  <a href="#l1-trap" class="ch-dot" data-sec="l1-trap"><span data-i18n="ch3">L1 Trap</span></a>
+  <a href="#evidence" class="ch-dot" data-sec="evidence"><span data-i18n="chEv">Sources</span></a>
+  <a href="#stress-test" class="ch-dot" data-sec="stress-test"><span data-i18n="ch4">Stress-Test</span></a>
+  <a href="#about" class="ch-dot" data-sec="about"><span data-i18n="ch5">Author</span></a>
+</nav>
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="g-alumina" viewBox="0 0 16 16"><path d="M3 2v3M8 1v5M13 2v3"/><circle cx="3" cy="9" r="1.4"/><circle cx="8" cy="10.5" r="1.4"/><circle cx="13" cy="9" r="1.4"/><circle cx="5.5" cy="14" r="1.4"/><circle cx="10.5" cy="14" r="1.4"/></symbol>
+  <symbol id="g-launch" viewBox="0 0 16 16"><path d="M2 2h12M8 14.5V6M4 9.5 8 5.5l4 4"/></symbol>
+  <symbol id="g-many" viewBox="0 0 16 16"><circle cx="3" cy="3" r="1.5"/><circle cx="8" cy="3" r="1.5"/><circle cx="13" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="8" cy="13" r="1.5"/><circle cx="13" cy="13" r="1.5"/></symbol>
+  <symbol id="g-wide" viewBox="0 0 16 16"><path d="M1.2 3v10M14.8 3v10M3.5 8h9M6 5.2 3.2 8 6 10.8M10 5.2 12.8 8 10 10.8"/></symbol>
+  <symbol id="g-link" viewBox="0 0 16 16"><path d="M1 8h4M11 8h4M6.5 4.5l3 7M9.5 4.5l-3 7"/></symbol>
+  <symbol id="g-thermal" viewBox="0 0 16 16"><path d="M4 14c-2-3 2-4 0-7s1-4 1-5M8.5 14c-2-3 2-4 0-7s1-4 1-5M13 14c-2-3 2-4 0-7s1-4 1-5"/></symbol>
+</svg>
+
+<a class="skip" href="#gw" data-i18n="skip">Skip to the power slider</a>
+
+<!-- ---------------------------------------------------- Opening shot -->
+<header class="stage hero" id="top">
+  <canvas class="stage-canvas" id="orbit" aria-hidden="true"></canvas>
+  <div class="bar">
+    <p><b>Starmind AI1 V2</b> <span class="disclaimer" data-i18n="disclaimer">Independent research · not affiliated with SpaceX, xAI or NVIDIA</span></p>
+    <div class="bar-links">
+      <div class="lang-switch" id="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false">FR</button>
+        <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">ES</button>
+        <button type="button" class="lang-btn" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+      <button type="button" class="link" id="copy-link" data-i18n="copyLink">Copy link</button>
+      <a class="link" href="#burnup" data-i18n="explorePhysics">Explore physics ↓</a>
+    </div>
+  </div>
+
+  <div class="stage-title">
+    <h1 id="title"><span data-i18n="heroTitlePre">Orbital AI hits a wall at </span><span class="keep wall-accent" id="wall">…</span></h1>
+    <div class="badge-row">
+      <p class="wall-badge" id="wall-badge" aria-live="polite"><span id="wall-badge-text">Loading model…</span> <a class="badge-link" id="wall-badge-link" href="#burnup" data-i18n="seeWhy" hidden>See why ↓</a></p>
+      <button type="button" class="action-pill" id="btn-jump-100" data-i18n="btnJump100">Test 100 GW →</button>
+    </div>
+    <p class="stage-sub" id="fleet-line">Loading the model.</p>
+    <p class="notice" id="fatal" role="alert" hidden></p>
+    <noscript><p class="notice">This page computes everything in your browser. Turn on JavaScript to use it.</p></noscript>
+  </div>
+
+  <div class="dash">
+    <div class="giants">
+      <p class="giant"><output class="giant-value" id="g-power" for="gw">1<small>GW</small></output><span class="giant-label" data-i18n="gPowerLabel">AI compute</span></p>
+      <p class="giant" id="g-pass-box"><span class="giant-value" id="g-pass">–</span><span class="giant-label" id="g-pass-label">satellites in orbit</span></p>
+      <p class="giant giant-wide"><span class="giant-value" id="g-lock">–</span><span class="giant-label" id="g-lock-label"></span></p>
+    </div>
+    <div class="slider" id="power-slider">
+      <label class="sr" for="gw">Useful AI power</label>
+      <div class="rail" aria-hidden="true"><i class="rail-past"></i><span id="notches"></span></div>
+      <input type="range" id="gw" min="0" max="1000" step="1" value="0">
+      <span class="thumb" aria-hidden="true"></span>
+      <span class="end end-min" aria-hidden="true" id="end-min"></span>
+      <span class="end end-max" aria-hidden="true" id="end-max"></span>
+    </div>
+    <fieldset class="picks">
+      <legend class="picks-label" data-i18n="picksLegend">Satellite weight per kilowatt of AI power (lighter = more optimistic)</legend>
+      <div class="pick-row" id="models"></div>
+    </fieldset>
+    <p class="sr" aria-live="polite" id="announce"></p>
+  </div>
+</header>
+
+<main>
+<!-- ----------------------------------------------- Section 2: Burn-up -->
+<section class="stage story-stage" id="burnup" aria-labelledby="burnup-title">
+  <canvas class="stage-canvas" id="burnup-canvas" aria-hidden="true"></canvas>
+  <div class="stage-title">
+    <h2 id="burnup-title" data-i18n="burnTitle">Every 5 years, the fleet burns up</h2>
+    <div class="badge-row">
+      <p class="wall-badge" id="burnup-badge" aria-live="polite"><span id="burnup-badge-text">Checking ozone limit…</span></p>
+      <button type="button" class="action-pill" id="btn-collide" data-i18n="btnCollide">Simulate 1 collision</button>
+    </div>
+    <p class="stage-sub" id="burnup-sub" data-i18n="burnSub">Old AI satellites fall back into the sky and vaporize into ozone-eating dust.</p>
+  </div>
+  <div class="dash">
+    <div class="giants">
+      <p class="giant"><span class="giant-value turns" id="w-burn-yr">–</span><span class="giant-label" data-i18n="burnYrLabel">satellites burning up every year</span></p>
+      <p class="giant"><span class="giant-value turns" id="w-alumina">–</span><span class="giant-label" id="wl-alumina">aluminium dust in the ozone layer</span></p>
+      <p class="giant giant-wide"><span class="giant-value turns" id="w-launch">–</span><span class="giant-label" id="wu-launch">heavy rockets per year to replace them</span></p>
+    </div>
+    <p class="slider-cap"><span data-i18n="sliderCap">AI fleet power</span> · <output id="gw3-out" for="gw3">10 GW</output></p>
+    <div class="slider" id="power-slider-2">
+      <label class="sr" for="gw3">AI fleet power</label>
+      <div class="rail" aria-hidden="true"><i class="rail-past"></i><i class="notch on" id="burnup-notch"></i></div>
+      <input type="range" id="gw3" min="0" max="1000" step="1" value="0">
+      <span class="thumb" aria-hidden="true"></span>
+      <span class="end end-min" aria-hidden="true">1 GW</span>
+      <span class="end end-max" aria-hidden="true">175 GW</span>
+    </div>
+  </div>
+</section>
+
+<!-- ----------------------------------------------- Section 3: L1 Trap -->
+<section class="stage story-stage" id="l1-trap" aria-labelledby="l1-title">
+  <canvas class="stage-canvas" id="l1-canvas" aria-hidden="true"></canvas>
+  <div class="stage-title">
+    <h2 id="l1-title" data-i18n="l1Title">Escaping to deep space takes 4.7× more rockets</h2>
+    <div class="badge-row">
+      <button type="button" class="action-pill" id="btn-prompt-l1" data-i18n="btnPromptL1">Send a prompt to L1</button>
+      <p class="wall-badge" id="l1-badge" aria-live="polite"><span id="l1-badge-text" data-i18n="l1BadgeIdle">GROUND: &lt; 0.1 s · L1: 10.0 s PURE LIGHT DELAY</span></p>
+    </div>
+    <div class="race-box" id="l1-race" hidden>
+      <div class="race-row"><span data-i18n="raceGround">Ground AI</span><div class="race-track"><i class="race-fill ground" id="race-ground"></i></div><b id="race-ground-t">&lt; 0.1 s</b></div>
+      <div class="race-row"><span data-i18n="raceL1">L1 Orbital AI</span><div class="race-track"><i class="race-fill l1" id="race-l1"></i></div><b id="race-l1-t">0.0 s</b></div>
+    </div>
+    <p class="stage-sub" data-i18n="l1Sub">Sun–Earth L1 avoids re-entry dust — at the cost of tankers, latency and bandwidth.</p>
+  </div>
+  <div class="dash">
+    <div class="giants">
+      <p class="giant"><span class="giant-value turns" id="w-l1-factor">–</span><span class="giant-label" id="wu-l1">more rockets than LEO</span></p>
+      <p class="giant"><span class="giant-value" id="w-l1-rtt">–</span><span class="giant-label" data-i18n="l1RttLabel">real-time light-speed delay</span></p>
+      <p class="giant giant-wide"><span class="giant-value" id="w-l1-link">–</span><span class="giant-label" data-i18n="l1LinkLabel">max laser link for the entire fleet</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ----------------------------------- Section 4: Evidence & Sources -->
+<div class="band-alt">
+<section class="wrap evidence" id="evidence" aria-labelledby="evidence-title">
+  <div class="ev-top">
+    <div>
+      <p class="eyebrow" data-i18n="evEyebrow">Methodology &amp; provenance</p>
+      <h2 id="evidence-title" data-i18n="evTitle">Where every number comes from</h2>
+    </div>
+    <p class="ev-proof-line" id="ev-proof-line"><span><b>105 KB</b> WASM (0 imports)</span> · <span><b>56/56</b> Rust tests</span> · <span><b>7</b> Lean 4 proofs</span> · <span><b>0</b> cloud APIs</span></p>
+  </div>
+
+  <div class="ev-tabs" role="tablist" aria-label="Physics model sources" id="ev-tabs">
+    <button type="button" role="tab" class="ev-tab" aria-selected="true" data-src="0">01 · Mass</button>
+    <button type="button" role="tab" class="ev-tab" aria-selected="false" data-src="1">02 · Alumina</button>
+    <button type="button" role="tab" class="ev-tab" aria-selected="false" data-src="2">03 · L1 Tankers</button>
+    <button type="button" role="tab" class="ev-tab" aria-selected="false" data-src="3">04 · Laser Link</button>
+    <button type="button" role="tab" class="ev-tab" aria-selected="false" data-src="4">05 · Debris</button>
+    <button type="button" role="tab" class="ev-tab" aria-selected="false" data-src="5">06 · Heat &amp; Glare</button>
+  </div>
+
+  <div class="ev-stage" role="tabpanel" id="ev-stage">
+    <div class="ev-diagram" id="ev-diagram"></div>
+    <div class="ev-meta">
+      <p class="ev-src-ref" id="ev-src-ref"></p>
+      <h3 id="ev-src-title"></h3>
+      <code class="ev-eq" id="ev-src-eq"></code>
+      <p class="ev-src-desc" id="ev-src-desc"></p>
+      <div class="ev-links" id="ev-src-links"></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ----------------------------------- Section 4B: Break My Model & Sensitivity -->
+<section class="wrap stress" id="stress-test" aria-labelledby="stress-title">
+  <div class="stress-top">
+    <div>
+      <p class="eyebrow" data-i18n="stressEyebrow">Interactive engineering stress-test</p>
+      <h2 id="stress-title" data-i18n="stressTitle">Try to break the orbital wall</h2>
+      <p class="stress-sub" data-i18n="stressSub">Think the assumptions are too conservative? Toggle breakthroughs below — every ceiling recomputes live in WASM.</p>
+    </div>
+    <div class="stress-live">
+      <span class="stress-kicker" data-i18n="stressActiveLabel">ACTIVE CEILING</span>
+      <div class="stress-readout">
+        <strong id="stress-wall">—</strong>
+        <span class="stress-delta" id="stress-delta"></span>
+      </div>
+      <p class="stress-cause" id="stress-cause"></p>
+      <div class="stress-actions">
+        <button type="button" class="action-pill" id="copy-proof" data-i18n="copyProof">Copy proof brief + deep link</button>
+        <a class="action-pill action-pill-x" id="share-x" href="https://x.com/intent/tweet" target="_blank" rel="noopener noreferrer" data-i18n="shareX">Share on X ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="stress-presets" role="group" aria-label="Engineering breakthrough presets" id="stress-presets">
+    <button type="button" class="preset-btn" data-flags="0" aria-pressed="true">
+      <span class="preset-idx">01</span>
+      <b data-i18n="p0Name">Baseline</b>
+      <span class="preset-desc" data-i18n="p0Desc">Aluminium frame, 5-yr burnup</span>
+    </button>
+    <button type="button" class="preset-btn" data-flags="2" aria-pressed="false">
+      <span class="preset-idx">02</span>
+      <b data-i18n="p1Name">Carbon frame (CFRP)</b>
+      <span class="preset-desc" data-i18n="p1Desc">Slashes re-entry alumina</span>
+    </button>
+    <button type="button" class="preset-btn" data-flags="1" aria-pressed="false">
+      <span class="preset-idx">03</span>
+      <b data-i18n="p2Name">Modular servicing (ORU)</b>
+      <span class="preset-desc" data-i18n="p2Desc">Swap modules, keep chassis</span>
+    </button>
+    <button type="button" class="preset-btn" data-flags="4" aria-pressed="false">
+      <span class="preset-idx">04</span>
+      <b data-i18n="p3Name">Cooperative slots</b>
+      <span class="preset-desc" data-i18n="p3Desc">Zeroes internal collision index</span>
+    </button>
+    <button type="button" class="preset-btn" data-flags="7" aria-pressed="false">
+      <span class="preset-idx">05</span>
+      <b data-i18n="p4Name">All breakthroughs</b>
+      <span class="preset-desc" data-i18n="p4Desc">CFRP + ORU + cooperative slots</span>
+    </button>
+  </div>
+
+  <div class="sens-block">
+    <div class="sens-head">
+      <p class="eyebrow" data-i18n="sensEyebrow">Live WASM sensitivity</p>
+      <p class="sens-model" id="sens-model"></p>
+    </div>
+    <div class="sens-rows" id="sens-rows"></div>
+  </div>
+
+  <!-- 2-Column Mission Dashboard: Custom kg/kW + Orbit vs Ground -->
+  <div class="stress-dual">
+    <div class="custom-sat" id="custom-sat">
+      <p class="eyebrow" data-i18n="csatEyebrow">Test your own satellite design</p>
+      <h3 class="csat-title" data-i18n="csatTitle">What if your hardware beats 13 kg/kW?</h3>
+      <div class="csat-slider-wrap">
+        <label for="csat-kg" data-i18n="csatLabel">Specific mass (kg per kW of AI compute)</label>
+        <div class="csat-slider-row">
+          <input type="range" id="csat-kg" min="4" max="120" step="1" value="13">
+          <output id="csat-kg-out" for="csat-kg">13 kg/kW</output>
+        </div>
+      </div>
+      <div class="csat-metrics">
+        <div class="csat-metric"><strong id="csat-wall">—</strong><span data-i18n="csatWallLabel">Implied orbital wall</span></div>
+        <div class="csat-metric"><strong id="csat-al">—</strong><span data-i18n="csatAlLabel">Al₂O₃ at 100 GW</span></div>
+        <div class="csat-metric"><strong id="csat-rockets">—</strong><span data-i18n="csatRocketsLabel">Rockets/yr at 100 GW</span></div>
+      </div>
+    </div>
+
+    <div class="ovg-block" id="ovg-block">
+      <p class="eyebrow" id="ovg-eyebrow" data-i18n="ovgEyebrow">Orbit vs. Ground at current power</p>
+      <div class="ovg-grid">
+        <div class="ovg-item">
+          <span class="bound-idx" data-i18n="ovg1K">01 · LAUNCH LOGISTICS (20 YR)</span>
+          <div class="ovg-pair"><strong id="ovg-rockets">—</strong><span class="ovg-vs" data-i18n="ovgVsZero">vs. 0 on ground</span></div>
+        </div>
+        <div class="ovg-item">
+          <span class="bound-idx" data-i18n="ovg2K">02 · STRATOSPHERIC ALUMINA</span>
+          <div class="ovg-pair"><strong id="ovg-al">—</strong><span class="ovg-vs" data-i18n="ovgVsZeroT">vs. 0 t/yr on ground</span></div>
+        </div>
+        <div class="ovg-item">
+          <span class="bound-idx" data-i18n="ovg3K">03 · L1 LIGHT-SPEED LATENCY</span>
+          <div class="ovg-pair"><strong id="ovg-rtt">10.0 s</strong><span class="ovg-vs" data-i18n="ovgVsFiber">vs. &lt; 0.1 s fiber</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ----------------------------------------------- Engineer Appendix (collapsed) -->
+<div class="band-alt">
+<div class="wrap deep" id="deep">
+  <details class="fold appendix-fold" id="appendix">
+    <summary><span class="fold-name" data-i18n="appendixTitle">Engineer appendix: 28-design matrix, BRDF optics, model boundaries &amp; WASM proof</span> <span class="fold-note" data-i18n="appendixNote">Click to open live audit console</span></summary>
+    <div class="appendix-body">
+      <div class="app-tabs" role="tablist" aria-label="Engineer appendix sections" id="app-tabs">
+        <button type="button" role="tab" class="ev-tab" aria-selected="true" data-app="0">01 · 28-Design Matrix</button>
+        <button type="button" role="tab" class="ev-tab" aria-selected="false" data-app="1">02 · Glare &amp; BRDF</button>
+        <button type="button" role="tab" class="ev-tab" aria-selected="false" data-app="2">03 · Model Boundaries</button>
+        <button type="button" role="tab" class="ev-tab" aria-selected="false" data-app="3">04 · Verify WASM</button>
+      </div>
+
+      <!-- Tab 0: 28-Design Matrix -->
+      <div class="app-panel" id="app-panel-0" role="tabpanel">
+        <div class="app-head">
+          <p class="app-note" id="designs-note"></p>
+          <div class="mini">
+            <label for="gw2" data-i18n="appPowerLabel">Useful AI power</label>
+            <input type="range" id="gw2" min="0" max="1000" step="1" value="0">
+            <output id="gw2-out" for="gw2"></output>
+          </div>
+        </div>
+        <div class="designs-grid">
+          <div>
+            <table class="array">
+              <caption class="sr">Fleet designs by unit size and orbit. Each cell passes every screen or names the screens it fails.</caption>
+              <thead><tr id="array-head"><th scope="col"><span class="sr">Unit size</span></th></tr></thead>
+              <tbody id="array-body"></tbody>
+            </table>
+            <ul class="legend" id="legend" aria-label="Key"></ul>
+            <p class="ground" id="ground"></p>
+          </div>
+          <aside class="sheet" aria-labelledby="sheet-title">
+            <h3 id="sheet-title">Design</h3>
+            <div id="sheet-body"></div>
+          </aside>
+          <div class="params">
+            <h3 data-i18n="appAdvParams">Advanced parameters</h3>
+            <label class="switch"><input type="checkbox" id="f-oru"><span><b data-i18n="p2Name">Modular servicing (ORU)</b> <span data-i18n="p2Desc">Swap worn units, keep the satellite</span></span></label>
+            <label class="switch"><input type="checkbox" id="f-cfrp"><span><b data-i18n="p1Name">Carbon-fibre structure (CFRP)</b> <span data-i18n="p1Desc">Less aluminium to burn up</span></span></label>
+            <label class="switch"><input type="checkbox" id="f-slots"><span><b data-i18n="p3Name">Cooperative slots</b> <span data-i18n="p3Desc">Zeroes the internal collision index</span></span></label>
+            <label class="field"><span><b data-i18n="appGamma">Link demand Γ</b> <span data-i18n="appGammaNote">Only binds at L1</span></span><span class="unit"><input type="number" id="f-gamma" min="0" step="1" inputmode="decimal"> bits/J</span></label>
+            <label class="field"><span><b data-i18n="appL1Dist">L1 distance</b> <span id="link-capacity"></span></span><span class="unit"><input type="number" id="f-au" min="0.01" step="0.01" inputmode="decimal"> AU</span></label>
+            <p class="field-error" id="fleet-error" role="alert" hidden></p>
+            <button type="button" class="link" id="fleet-reset" data-i18n="appReset">Reset to the reference case</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 1: Glare & BRDF -->
+      <div class="app-panel" id="app-panel-1" role="tabpanel" hidden>
+        <div class="app-head">
+          <p class="app-note" id="curve-note"></p>
+          <div class="mini">
+            <label for="tilt" data-i18n="appTiltLabel">Panel tilt away from Sun</label>
+            <input type="range" id="tilt" min="0" max="66" step="1" value="0">
+            <output id="tilt-out" for="tilt">0°</output>
+          </div>
+        </div>
+        <fieldset class="picks picks-deep">
+          <legend class="sr">Panel coating</legend>
+          <div class="pick-row" id="surfaces"></div>
+        </fieldset>
+        <div class="curve-grid">
+          <figure class="curve">
+            <figcaption data-i18n="appCurveCap">Magnitude against net power loss. Bright is at the top.</figcaption>
+            <div id="curve"></div>
+            <dl class="readout" id="readout"></dl>
+          </figure>
+          <div class="params">
+            <h3 data-i18n="appGeomTitle">Geometry and custom fit</h3>
+            <label class="field"><span><b data-i18n="appSatElev">Satellite elevation</b> <span data-i18n="appSatElevSub">Above the horizon</span></span><span class="unit"><input type="number" id="t-elev" min="1" max="90" step="1" inputmode="decimal"> °</span></label>
+            <label class="field"><span><b data-i18n="appSunDep">Sun depression</b> <span data-i18n="appSunDepSub">Below the horizon</span></span><span class="unit"><input type="number" id="t-dep" min="0" max="18" step="1" inputmode="decimal"> °</span></label>
+            <p class="params-note" data-i18n="appCustomNote">Custom fit starts from the surface on screen. Editing a coefficient switches to it.</p>
+            <label class="field"><span><b data-i18n="appDiffFrac">Diffuse fraction</b></span><span class="unit"><input type="number" id="c-d" min="0" max="1" step="0.01" inputmode="decimal"></span></label>
+            <label class="field"><span><b data-i18n="appDiffAlb">Diffuse albedo</b></span><span class="unit"><input type="number" id="c-albedo" min="0" max="1" step="0.01" inputmode="decimal"></span></label>
+            <label class="field"><span><b>Fresnel F₀</b></span><span class="unit"><input type="number" id="c-f0" min="0" max="1" step="0.01" inputmode="decimal"></span></label>
+            <label class="field"><span><b data-i18n="appSpecExp">Specular exponent n</b></span><span class="unit"><input type="number" id="c-n" min="0" step="1" inputmode="decimal"></span></label>
+            <label class="field"><span><b data-i18n="appRefMag">Reference magnitude</b> <span data-i18n="appRefMagSub">Face-on, at the reference range</span></span><span class="unit"><input type="number" id="c-m" step="0.1" inputmode="decimal"></span></label>
+            <p class="field-error" id="tw-error" role="alert" hidden></p>
+            <button type="button" class="link" id="tw-reset" data-i18n="appReset">Reset to the reference case</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Model Boundaries (Pure-Black Cinema Redesign) -->
+      <div class="app-panel" id="app-panel-2" role="tabpanel" hidden>
+        <div class="cinema-panel-head">
+          <p class="eyebrow" data-i18n="boundEyebrow">Scope &amp; engineering boundaries</p>
+          <h3 class="cinema-h3" data-i18n="boundTitle">What the model assumes — and explicitly excludes</h3>
+        </div>
+        <div class="bound-grid" id="bound-grid">
+          <article class="bound-item">
+            <span class="bound-idx">01</span>
+            <h4>Visual scale vs. live physics</h4>
+            <p>Counts, alumina rates, and pass/fail walls come verbatim from WASM. Satellite dot size and haze thickness are scaled for legibility.</p>
+          </article>
+          <article class="bound-item">
+            <span class="bound-idx">02</span>
+            <h4>Ground anchor is unscreened</h4>
+            <p>Terrestrial compute counts grid GW only (no land, water, or interconnect screen) and is excluded from all orbital pass counts.</p>
+          </article>
+          <article class="bound-item">
+            <span class="bound-idx">03</span>
+            <h4>Thresholds are parametric</h4>
+            <p>The <span id="cv-alumina"></span> alumina cap is a stratospheric climate benchmark, not a treaty. Change cadence or materials and the wall shifts.</p>
+          </article>
+          <article class="bound-item">
+            <span class="bound-idx">04</span>
+            <h4>Thermal is mass, never a veto</h4>
+            <p>Above <span id="cv-rad"></span>, extra radiator area adds <span id="cv-areal"></span> to launch mass. Vacuum heat makes fleets heavier; it never rejects them.</p>
+          </article>
+          <article class="bound-item">
+            <span class="bound-idx">05</span>
+            <h4>Lean 4 bounds ≠ verified Rust</h4>
+            <p>7 standalone arithmetic theorems are machine-checked in Lean 4 under stated axioms; they are not formally extracted to the WASM binary.</p>
+          </article>
+          <article class="bound-item">
+            <span class="bound-idx">06</span>
+            <h4>Zero flight hardware data</h4>
+            <p>No orbital AI datacenter has flown. Breakup fragments extrapolate past NASA test masses; ASCEND masses use secondary literature.</p>
+          </article>
+        </div>
+      </div>
+
+      <!-- Tab 3: Verify WASM (Pure-Black Cinema Redesign) -->
+      <div class="app-panel" id="app-panel-3" role="tabpanel" hidden>
+        <div class="cinema-panel-head">
+          <p class="eyebrow" data-i18n="verifyEyebrow">Deterministic audit</p>
+          <h3 class="cinema-h3" data-i18n="verifyTitle">Verify the 105 KB binary offline</h3>
+          <p class="cinema-sub" data-i18n="verifySub">Zero backend APIs. Every number on this page is computed live in your browser from one self-contained Rust/WASM module. Tap any <span class="live-sample">dotted figure</span> to inspect its exact call.</p>
+        </div>
+        <div class="verify-grid">
+          <div class="verify-col">
+            <p class="verify-kicker" data-i18n="verifyHashKicker">SHA-256 OF LOADED MODULE</p>
+            <code class="hash" id="hash">Waiting for the module.</code>
+            <p class="verify-meta" id="hash-facts"></p>
+            <div class="verify-actions">
+              <button type="button" class="action-pill" id="copy-hash" data-i18n="copyHash">Copy SHA-256</button>
+              <a class="link" id="repo-link" href="#deep" hidden data-i18n="repoLink">Inspect Rust source →</a>
+            </div>
+            <p class="verify-kicker verify-kicker-gap" data-i18n="verifyCmdKicker">REPRODUCE LOCALLY</p>
+            <pre class="commands"><code>sha256sum starmind_wasm.wasm
+node verify-v2.mjs</code></pre>
+          </div>
+          <div class="verify-col">
+            <p class="verify-kicker" data-i18n="verifyCallKicker">LAST LIVE WASM CALL</p>
+            <p class="last-call"><code id="last-call"></code></p>
+            <p class="verify-meta" id="last-facts"></p>
+            <details class="raw" id="raw">
+              <summary data-i18n="verifyRaw">Inspect raw JSON payload</summary>
+              <div class="raw-tools">
+                <label><input type="radio" name="raw" value="fleet" checked> Fleet</label>
+                <label><input type="radio" name="raw" value="twilight"> Twilight</label>
+                <button type="button" class="link" id="copy-json">Copy JSON</button>
+              </div>
+              <pre tabindex="0" id="raw-json"></pre>
+            </details>
+          </div>
+        </div>
+      </div>
+    </div>
+  </details>
+</div>
+</div>
+
+<!-- ----------------------------------- Section 5: About the author -->
+<section class="wrap about" id="about" aria-labelledby="about-title">
+  <div class="about-hero">
+    <figure class="about-figure">
+      <div class="about-portrait" id="about-portrait">
+        <img src="./assets/antoine.jpg" alt="Antoine Olivier holding an AZERTY Global keyboard in Riaño" class="about-photo" id="about-photo" loading="lazy">
+        <span class="about-monogram" id="about-monogram" aria-hidden="true">AO</span>
+      </div>
+      <figcaption class="about-caption" data-i18n="aboutCaption">Riaño, Spain — holding an AZERTY Global hardware prototype</figcaption>
+    </figure>
+
+    <div class="about-bio">
+      <p class="eyebrow" data-i18n="aboutEyebrow">About the author · France</p>
+      <h2 id="about-title">Antoine Olivier</h2>
+      <p class="about-role" data-i18n="aboutRole">French Independent Researcher · Aviation background · Verifiable AI &amp; computational physics</p>
+      <div class="bio-story">
+        <p data-i18n="bioP1">Based in France with a background in operational aviation systems, I started <b>AZERTY Global</b> in 2017 to fix an absurd legacy bug affecting tens of millions of users: Windows’ French AZERTY keyboard still cannot type basic characters like <code>É</code>, <code>Ç</code>, or <code>« »</code> natively. Going all-in on frontier AI a year ago massively accelerated the project across Windows, macOS, and Linux.</p>
+        <p data-i18n="bioP2">That product obsession pushed me to build <b>Kerval</b>, an adversarial multi-AI research harness (Claude, Gemini, GPT) backed by Rust, Lean 4 formal proofs, and hard falsification gates. In one year, it has powered certified math results (prime gaps, Erdős #7, 5 open-access Zenodo DOIs) and full physics studies like this one — built and audited end-to-end in 24 hours.</p>
+      </div>
+      <div class="bio-recruiter-row">
+        <p class="bio-recruiter" data-i18n="bioRecruiter">Open to R&amp;D, computational physics, verifiable AI, and high-velocity systems engineering roles (SpaceX, xAI, and frontier AI labs).</p>
+        <button type="button" class="action-pill" id="btn-print-profile" data-i18n="btnPrintProfile">1-page PDF profile ⎙</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="rigor-grid" id="rigor-grid">
+    <article class="rigor-card">
+      <span class="rigor-num accent">1 day</span>
+      <h3>End-to-end sprint</h3>
+      <p>Rust/WASM physics engine, Lean 4 formal proofs, and WebGL2 visualization built and audited in a single intensive day.</p>
+    </article>
+    <article class="rigor-card">
+      <span class="rigor-num">5 audits</span>
+      <h3>Blind hostile reviews</h3>
+      <p>Attacked independently across Claude, Gemini and GPT to catch rounding bypasses, thermal bugs and framing drift.</p>
+    </article>
+    <article class="rigor-card">
+      <span class="rigor-num">131,072</span>
+      <h3>Bit-flips to kill our own idea</h3>
+      <p>Proved our own NVFP4 memory defense unnecessary under true FP32 scales — and retired it openly instead of shipping hype.</p>
+    </article>
+    <article class="rigor-card">
+      <span class="rigor-num">56 + 7</span>
+      <h3>Rust tests &amp; Lean 4 bounds</h3>
+      <p>105 KB zero-import WASM binary anyone can hash and verify offline with zero backend APIs.</p>
+    </article>
+  </div>
+
+  <div class="work-strip" id="work-strip">
+    <div class="work-item"><span class="bound-idx">01 · LEAN 4 &amp; MATH</span><b>Certified Prime Gaps &amp; Erdős #7</b><span>Machine-checked Lean 4 kernels (Chen / Polymath 8b bit-exact alignment), odd covering verification in Go, and 5 open-access Zenodo DOIs.</span></div>
+    <div class="work-item"><span class="bound-idx">02 · KERVAL HARNESS</span><b>Adversarial Multi-AI Research Engine</b><span>Cross-model auditing pipeline (Claude, Gemini, GPT) with blind hostile reviews and hard falsification gates — how this full study shipped in 1 day.</span></div>
+    <div class="work-item"><span class="bound-idx">03 · FLAGSHIP OPEN PRODUCT</span><b>AZERTY Global Standard</b><span>Born to fix Windows’ broken legacy French AZERTY (no native <code>É</code>, <code>Ç</code>, or <code>« »</code>) — rebuilt from scratch for Windows, macOS &amp; Linux · <a class="link" href="https://azerty.global" target="_blank" rel="noopener noreferrer">azerty.global →</a> · <a class="link" id="azerty-x-link" href="https://x.com/_antoineolivier" target="_blank" rel="noopener noreferrer">X thread →</a></span></div>
+  </div>
+
+  <div class="open-q" id="open-q">
+    <p class="eyebrow" data-i18n="oqEyebrow">3 open flight-data questions for orbital engineers</p>
+    <div class="open-q-grid" id="open-q-grid">
+      <article class="oq-item">
+        <span class="bound-idx">Q1</span>
+        <h4>Re-entry Al₂O₃ ablation fraction</h4>
+        <p>On V3 Starlink-scale structures, what real mass fraction survives as non-alumina CFRP/ceramic vs. vaporizing into stratospheric Al₂O₃?</p>
+      </article>
+      <article class="oq-item">
+        <span class="bound-idx">Q2</span>
+        <h4>Vacuum radiator areal mass</h4>
+        <p>Can deployed multi-MW heat-pipe radiators beat 5 kg/m² including micrometeoroid armor and pumped loops over a 5-year mission?</p>
+      </article>
+      <article class="oq-item">
+        <span class="bound-idx">Q3</span>
+        <h4>Deep-space optical ISL at 0.01 AU</h4>
+        <p>What laser terminal mass and pointing budget are needed to push Sun–Earth L1 past the 112 Gbit/s NASA Psyche DSOC scaling?</p>
+      </article>
+    </div>
+  </div>
+
+  <div class="about-cta">
+    <div>
+      <p class="eyebrow" data-i18n="ctaEyebrow">Challenge the physics</p>
+      <h3 class="cta-title" data-i18n="ctaTitle">Think an assumption here is wrong? Send me your real flight numbers.</h3>
+      <p class="cta-desc" data-i18n="ctaDesc">Building orbital compute, Starlink optics, Starship tankers, or vacuum radiators? I built this engine to stress-test the physics in the open — email me a parameter to test or reach out directly on X.</p>
+    </div>
+    <div class="cta-actions">
+      <a class="cta-btn primary" href="mailto:antoineolivier@keplercircle.org?subject=Starmind%20AI1%20%E2%80%94%20Orbital%20compute%20parameters" data-i18n="ctaBtnEmail">Email Antoine directly →</a>
+      <a class="cta-btn" href="https://x.com/_antoineolivier" target="_blank" rel="noopener noreferrer" data-i18n="ctaBtnX">DM on X (@_antoineolivier)</a>
+    </div>
+  </div>
+
+  <div class="contact-links" aria-label="Contact and public profiles">
+    <a class="contact-pill primary" href="https://x.com/_antoineolivier" target="_blank" rel="noopener noreferrer">X / Twitter<span>@_antoineolivier</span></a>
+    <a class="contact-pill" href="https://github.com/antoine-olivier" target="_blank" rel="noopener noreferrer">GitHub<span>github.com/antoine-olivier</span></a>
+    <a class="contact-pill" href="https://orcid.org/0009-0009-9710-3682" target="_blank" rel="noopener noreferrer">ORCID<span>0009-0009-9710-3682</span></a>
+    <a class="contact-pill primary" href="mailto:antoineolivier@keplercircle.org?subject=Starmind%20AI1%20%E2%80%94%20Orbital%20compute%20parameters"><em class="contact-label" data-i18n="contactEmail">Direct email</em><span>antoineolivier@keplercircle.org</span></a>
+  </div>
+
+  <footer class="foot">
+    <p data-i18n="footAuthor">Antoine Olivier, independent researcher · Not affiliated with SpaceX, xAI or NVIDIA</p>
+    <p data-i18n="footMaps">Earth maps: NASA Blue/Black Marble &amp; Solar System Scope MODIS clouds (CC BY 4.0).</p>
+  </footer>
+</section>
+</main>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+</body>
+</html>

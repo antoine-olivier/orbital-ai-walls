@@ -1,0 +1,15 @@
+earth-day.webp, earth-lights.webp
+  Derived from earth-blue-marble.jpg and earth-night.jpg in the npm package three-globe 2.45.7
+  (MIT License, Copyright (c) 2019 Vasco Asturiano). The pictures match NASA's Blue Marble and
+  Black Marble maps; the package itself does not document their source.
+  Changes: resized; city lights separated from the moonlit base.
+
+earth-clouds.jpg
+  Real 2K satellite cloud map from Solar System Scope (2k_earth_clouds.jpg, CC BY 4.0,
+  derived from NASA Visible Earth MODIS observations).
+
+share.jpg
+  Rendered from this page.
+
+Archivo-VF.woff2, HankenGrotesk-VF.woff2
+  SIL Open Font License 1.1, see OFL.txt.

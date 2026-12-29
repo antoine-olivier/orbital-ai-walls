@@ -1,0 +1,20 @@
+[workspace]
+members = ["crates/starmind-mpc", "crates/starmind-wasm"]
+resolver = "2"
+
+[workspace.package]
+version = "2.0.0"
+edition = "2021"
+authors = ["Antoine Olivier"]
+license = "MIT"
+
+# The suite includes a timed 100,000-satellite propagation test.
+[profile.test]
+opt-level = 3
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
