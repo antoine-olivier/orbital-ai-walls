@@ -21,15 +21,15 @@
 #let card-bg = rgb("#f8fafc")
 #let rule = rgb("#cbd5e1")
 
-#set text(font: "Segoe UI", size: 10.4pt, fill: body, lang: "en")
+#set text(font: "Segoe UI", size: 10.3pt, fill: body, lang: "en")
 #set par(leading: 0.56em, spacing: 0.42em)
 
-#let section-head(label) = block(above: 1.35em, below: 0.6em)[
+#let section-head(label) = block(above: 1.3em, below: 0.58em)[
   #grid(
     columns: (auto, 1fr),
     gutter: 8pt,
     align: horizon,
-    text(size: 10.4pt, weight: "bold", fill: accent, tracking: 0.05em)[#upper(label)],
+    text(size: 10.3pt, weight: "bold", fill: accent, tracking: 0.05em)[#upper(label)],
     line(length: 100%, stroke: 0.75pt + rule),
   )
 ]
@@ -38,7 +38,7 @@
   fill: accent-soft,
   inset: (x: 6pt, y: 2pt),
   radius: 2.5pt,
-  text(size: 9.4pt, weight: "bold", fill: accent)[#txt],
+  text(size: 9.3pt, weight: "bold", fill: accent)[#txt],
 )
 
 #let kpi(num, label) = block(
@@ -51,7 +51,7 @@
   #align(center)[
     #text(size: 20pt, weight: "bold", fill: ink)[#num]
     #v(2pt)
-    #text(size: 9.8pt, fill: muted)[#label]
+    #text(size: 9.6pt, fill: muted)[#label]
   ]
 ]
 
@@ -70,13 +70,13 @@
     pill(metric),
   )
   #v(2pt)
-  #text(size: 9.6pt, fill: muted)[#tag]
+  #text(size: 9.5pt, fill: muted)[#tag]
   #v(3.5pt)
   #line(length: 100%, stroke: 0.5pt + rgb("#e2e8f0"))
   #v(3.5pt)
-  #set list(marker: text(fill: accent, weight: "bold")[▪], spacing: 0.5em, body-indent: 0.5em)
-  - #text(size: 10.0pt)[#b1]
-  - #text(size: 10.0pt)[#b2]
+  #set list(marker: text(fill: accent, weight: "bold")[▪], spacing: 0.48em, body-indent: 0.5em)
+  - #text(size: 9.9pt)[#b1]
+  - #text(size: 9.9pt)[#b2]
 ]
 
 // ── HEADER WITH HEAD-CENTERED PORTRAIT ──
@@ -122,14 +122,14 @@
 #grid(
   columns: (1fr, 1fr, 1fr, 1fr),
   gutter: 8pt,
-  kpi("105 KB", "Zero-import Rust/WASM"),
-  kpi("16.9%", "HARDMath2 key errors"),
-  kpi("10,000", "fuzz mutants tested"),
-  kpi("4,512", "AZERTY Global installs"),
+  kpi("0 / 28", "orbital AI designs pass 100 GW"),
+  kpi("16.9%", "broken NeurIPS math keys"),
+  kpi("10,000", "fuzz mutants verified"),
+  kpi("4,500+", "AZERTY Global installs"),
 )
 
 // ── 2×2 CORE SYSTEMS ──
-#section-head("Core Verification, Evaluation & Prototyping Systems")
+#section-head("Core Evaluation, Verification & Prototyping Projects")
 
 #grid(
   columns: (1fr, 1fr),
@@ -137,71 +137,71 @@
   row-gutter: 9pt,
   rcard(
     "Orbital AI Walls",
-    "Rust/WASM · Lean 4 · 18-Page Paper",
-    "57 tests",
-    [Coupled orbital compute solver (*0* external crates, *7* Lean 4 bounds, live WebGL2 demo).],
-    [Passed *3-family* blind hostile audits (Claude, Gemini, GPT); retired own NVFP4 guard.],
+    "Gigawatt Orbital Compute Study · Rust/WASM & WebGL2",
+    "18-page paper",
+    [Modeled physical limits of gigawatt orbital AI (*0/28* pass at 100 GW; LEO caps at *2.1–10.7 GW*, L1 at *4.1 GW*).],
+    [Shipped *105 KB* zero-import Rust/WASM simulator (*57* tests, *7* Lean 4 bounds); hardened via 3-family blind AI audits.],
   ),
   rcard(
     "HARDMath2 & ZeroFloat",
-    "Independent Benchmark Audit",
-    "32/189",
-    [Found *32/189* key errors (*91* certs) in NeurIPS 2025 benchmark.],
-    [*ZeroFloat-Bench*: 10 exact-arithmetic evaluation families.],
+    "AI Math Benchmark Audit & Exact-Arithmetic Eval",
+    "32/189 errors",
+    [Audited a NeurIPS 2025 math benchmark, exposing *32/189* broken answer keys (*16.9%*, *91* machine-checked certs).],
+    [Built *ZeroFloat-Bench*: *10* exact-arithmetic evaluation families designed to defeat LLM memorization.],
   ),
   rcard(
     "smuggle-graph",
-    "Causal Firewall · Inspect AI",
+    "AI Agent Data-Exfiltration Firewall · Inspect AI",
     "0% FPR",
-    [Blocked *50/50* covert leaks (*320-case* bench) vs. *0/50* LLM judge.],
-    [Caught *31/40* adaptive attacks (*0.092 ms* p95).],
+    [Built a causal firewall blocking *50/50* covert data leaks in AI agents (*320-case* bench) vs. *0/50* for an LLM judge.],
+    [Caught *31/40* adaptive prompt-injection / exfiltration attacks at *0.092 ms* p95 latency.],
   ),
   rcard(
     "Multi-AI Audit Harness",
-    "Sandboxed Multi-Agent Orchestration",
+    "Sandboxed Multi-Agent Orchestration & Red-Teaming",
     "0% attack",
-    [Kernel isolation, blind cross-model review & anti-cheat release gates.],
-    [Actively upgraded; Docker security bench (*0%* attack success).],
+    [Built a sandboxed multi-model workflow pitting Claude, Gemini & GPT in blind hostile reviews with anti-cheat gates.],
+    [Enforces kernel isolation and deterministic release gates; *0%* attack success on Docker security benchmark.],
   ),
 )
 
 // ── VERIFICATION DISCIPLINE ──
-#section-head("Verification Discipline & Open Artifacts")
+#section-head("Verification Discipline & Public Rigor")
 
 #block(
   fill: accent-soft,
   stroke: (left: 3.5pt + accent, rest: 0.5pt + rgb("#bfdbfe")),
-  inset: (x: 12pt, y: 10pt),
+  inset: (x: 12pt, y: 9.5pt),
   radius: 4pt,
   width: 100%,
 )[
-  #set list(marker: text(fill: accent, weight: "bold")[▪], spacing: 0.5em, body-indent: 0.5em)
-  - #text(size: 10.2pt)[*Blind cross-model review & mutation testing:* Caught an all-green zero-assertion test suite (rebuilt: *1,765* vectors, *12/12* mutants killed) and P0 physics/scaling bugs pre-release.]
-  - #text(size: 10.2pt)[*Public failure register (CC BY 4.0):* Owns every claim, control, and release gate; failed hypotheses stay public. AI accelerates coding and auditing; no AI is an author.]
+  #set list(marker: text(fill: accent, weight: "bold")[▪], spacing: 0.48em, body-indent: 0.5em)
+  - #text(size: 10.0pt)[*Blind cross-model review & mutation testing:* Caught an all-green zero-assertion test suite (rebuilt: *1,765* vectors, *12/12* mutants killed) and critical physics/scaling bugs before public release.]
+  - #text(size: 10.0pt)[*Public failure register (CC BY 4.0):* I own every claim, test, and release gate; failed ideas (like my own NVFP4 guard) stay public. AI accelerates coding and auditing; no AI is an author.]
 ]
 
 // ── PLATFORMS & OPEN SOFTWARE ──
-#section-head("Platforms, Formal Primitives & Open Software")
+#section-head("Open Tools, Verification Primitives & Flagship Product")
 
 #block(
   fill: card-bg,
   stroke: 0.65pt + rule,
-  inset: (x: 12pt, y: 10pt),
+  inset: (x: 12pt, y: 9.5pt),
   radius: 4pt,
   width: 100%,
 )[
-  #set list(marker: text(fill: accent, weight: "bold")[▪], spacing: 0.55em, body-indent: 0.5em)
-  - #text(size: 10.2pt)[*DiscoverIA (in development):* Scientific collaboration platform uniting reproducible workflows and verified, source-linked tracking of AI-assisted results.]
-  - #text(size: 10.2pt)[*RefinementGate (Apache-2.0):* Blocks code or proof edits that silently weaken tests or specs (Z3/Lean 4 · *42/42* Rust tests · *15/15* spec-weakening cases).]
-  - #text(size: 10.2pt)[*verify-receipts (MIT):* Signed Ed25519/Merkle execution receipts proving which checks actually ran (*10/10* Lean 4 proofs · *10,000* fuzz mutants).]
-  - #text(size: 10.2pt)[*AZERTY Global (EUPL-1.2):* Cross-platform French keyboard (*4,073* Store + *439* SF, Dec 17, 2026); C\#/.NET 10 AOT, *6.75B* chars, *324/325* CLDR languages, 2 Toulouse talks.]
+  #set list(marker: text(fill: accent, weight: "bold")[▪], spacing: 0.52em, body-indent: 0.5em)
+  - #text(size: 10.0pt)[*DiscoverIA (in development):* Open scientific collaboration platform uniting reproducible workflows with source-linked tracking of AI-assisted results.]
+  - #text(size: 10.0pt)[*RefinementGate (Apache-2.0):* Automated CI gate blocking AI edits that silently weaken tests or formal specs (Z3/Lean 4 · *42/42* Rust tests · *15/15* spec-weakening cases caught).]
+  - #text(size: 10.0pt)[*verify-receipts (MIT):* Cryptographically signed (Ed25519/Merkle) execution receipts proving which tests and proofs actually ran (*10/10* Lean 4 proofs · *10,000* fuzz mutants).]
+  - #text(size: 10.0pt)[*AZERTY Global (EUPL-1.2, 2017–2026):* Modern French keyboard standard fixing Windows legacy AZERTY (*4,500+* installs across Windows, macOS & Linux; built from a *6.75B*-character corpus; 2 Toulouse talks).]
 ]
 
 // ── AI STACK, VERIFICATION & LANGUAGES ──
-#section-head("AI Harnesses, Verification & Languages")
+#section-head("AI Harnesses, Verification Stack & Languages")
 
-#text(size: 10.2pt)[*AI Harnesses & Models:* Claude Code · Codex · Antigravity · Gemini 4 · Mistral · Ollama]\
+#text(size: 10.0pt)[*AI Harnesses & Models:* Claude Code · Codex · Antigravity · Gemini 4 · Mistral · Ollama]\
 #v(4pt)
-#text(size: 10.2pt)[*Verification:* Lean 4 (dual kernels incl. Rust `nanoda`) · Z3 SMT · Inspect AI · Docker · Landlock · Ed25519]\
+#text(size: 10.0pt)[*Verification & Sandboxing:* Lean 4 (dual kernels incl. Rust `nanoda`) · Z3 SMT · Inspect AI · Docker · Landlock · Ed25519]\
 #v(4pt)
-#text(size: 10.2pt)[*Languages:* French (native) · English (professional: papers, code & audits in English)]
+#text(size: 10.0pt)[*Languages:* French (native) · English (professional: papers, code & technical audits in English)]
