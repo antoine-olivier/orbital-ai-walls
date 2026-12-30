@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Orbital AI hits a wall</title>
-<meta name="description" content="Drag the power of an orbital AI fleet and watch it grow until no design passes. One dot, one satellite, computed live in your browser.">
+<meta name="description" content="Drag the power of an orbital AI fleet and watch it grow until no design passes. Sampled constellation (up to 180k live WebGL2 points), computed live in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Orbital AI hits a wall">
-<meta property="og:description" content="Drag the power. One dot, one satellite. Watch the fleet grow until no design passes.">
+<meta property="og:description" content="Drag the power. Sampled constellation (up to 180k live WebGL2 points). Watch the fleet grow until no design passes.">
 <meta property="og:image" content="https://orbital-ai-walls.pages.dev/assets/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#000000">
@@ -108,15 +108,15 @@
   <div class="stage-title">
     <h2 id="burnup-title" data-i18n="burnTitle">Every 5 years, the fleet burns up</h2>
     <div class="badge-row">
-      <p class="wall-badge" id="burnup-badge" aria-live="polite"><span id="burnup-badge-text">Checking ozone limit…</span></p>
+      <p class="wall-badge" id="burnup-badge" aria-live="polite"><span id="burnup-badge-text">Checking alumina budget…</span></p>
       <button type="button" class="action-pill" id="btn-collide" data-i18n="btnCollide">Simulate 1 collision</button>
     </div>
-    <p class="stage-sub" id="burnup-sub" data-i18n="burnSub">Old AI satellites fall back into the sky and vaporize into ozone-eating dust.</p>
+    <p class="stage-sub" id="burnup-sub" data-i18n="burnSub">5-year LEO turnover (GPU obsolescence &amp; radiation wear) vaporizes aging satellites into stratospheric alumina (10,000 t/yr assumed, complete oxidation).</p>
   </div>
   <div class="dash">
     <div class="giants">
       <p class="giant"><span class="giant-value turns" id="w-burn-yr">–</span><span class="giant-label" data-i18n="burnYrLabel">satellites burning up every year</span></p>
-      <p class="giant"><span class="giant-value turns" id="w-alumina">–</span><span class="giant-label" id="wl-alumina">aluminium dust in the ozone layer</span></p>
+      <p class="giant"><span class="giant-value turns" id="w-alumina">–</span><span class="giant-label" id="wl-alumina">stratospheric alumina (10,000 t/yr assumed)</span></p>
       <p class="giant giant-wide"><span class="giant-value turns" id="w-launch">–</span><span class="giant-label" id="wu-launch">heavy rockets per year to replace them</span></p>
     </div>
     <p class="slider-cap"><span data-i18n="sliderCap">AI fleet power</span> · <output id="gw3-out" for="gw3">10 GW</output></p>
@@ -135,7 +135,7 @@
 <section class="stage story-stage" id="l1-trap" aria-labelledby="l1-title">
   <canvas class="stage-canvas" id="l1-canvas" aria-hidden="true"></canvas>
   <div class="stage-title">
-    <h2 id="l1-title" data-i18n="l1Title">Escaping to deep space takes 4.8× more rockets</h2>
+    <h2 id="l1-title" data-i18n="l1Title">Escaping to deep space takes 4.8× as many rockets</h2>
     <div class="badge-row">
       <button type="button" class="action-pill" id="btn-prompt-l1" data-i18n="btnPromptL1">Send a prompt to L1</button>
       <p class="wall-badge" id="l1-badge" aria-live="polite"><span id="l1-badge-text" data-i18n="l1BadgeIdle">GROUND: &lt; 0.1 s · L1: 10.0 s PURE LIGHT DELAY</span></p>
@@ -148,9 +148,9 @@
   </div>
   <div class="dash">
     <div class="giants">
-      <p class="giant"><span class="giant-value turns" id="w-l1-factor">–</span><span class="giant-label" id="wu-l1">more rockets than LEO</span></p>
+      <p class="giant"><span class="giant-value turns" id="w-l1-factor">–</span><span class="giant-label" id="wu-l1">as many rockets as LEO</span></p>
       <p class="giant"><span class="giant-value" id="w-l1-rtt">–</span><span class="giant-label" data-i18n="l1RttLabel">real-time light-speed delay</span></p>
-      <p class="giant giant-wide"><span class="giant-value" id="w-l1-link">–</span><span class="giant-label" data-i18n="l1LinkLabel">max laser link for the entire fleet</span></p>
+      <p class="giant giant-wide"><span class="giant-value" id="w-l1-link">–</span><span class="giant-label" data-i18n="l1LinkLabel">single-terminal laser link (DSOC 1/r²)</span></p>
     </div>
   </div>
 </section>
@@ -163,7 +163,7 @@
       <p class="eyebrow" data-i18n="evEyebrow">Methodology &amp; provenance</p>
       <h2 id="evidence-title" data-i18n="evTitle">Where every number comes from</h2>
     </div>
-    <p class="ev-proof-line" id="ev-proof-line"><span><b>105 KB</b> WASM (0 imports)</span> · <span><b>56/56</b> Rust tests</span> · <span><b>7</b> Lean 4 proofs</span> · <span><b>0</b> cloud APIs</span></p>
+    <p class="ev-proof-line" id="ev-proof-line"><span><b>105 KB</b> WASM (0 imports)</span> · <span><b>57/57</b> Rust tests</span> · <span><b>7</b> Lean 4 proofs</span> · <span><b>0</b> cloud APIs</span></p>
   </div>
 
   <div class="ev-tabs" role="tablist" aria-label="Physics model sources" id="ev-tabs">
@@ -214,7 +214,7 @@
     <button type="button" class="preset-btn" data-flags="0" aria-pressed="true">
       <span class="preset-idx">01</span>
       <b data-i18n="p0Name">Baseline</b>
-      <span class="preset-desc" data-i18n="p0Desc">Aluminium frame, 5-yr burnup</span>
+      <span class="preset-desc" data-i18n="p0Desc">Aluminum frame, 5-yr burnup (2.1 GW)</span>
     </button>
     <button type="button" class="preset-btn" data-flags="2" aria-pressed="false">
       <span class="preset-idx">02</span>
@@ -229,12 +229,12 @@
     <button type="button" class="preset-btn" data-flags="4" aria-pressed="false">
       <span class="preset-idx">04</span>
       <b data-i18n="p3Name">Cooperative slots</b>
-      <span class="preset-desc" data-i18n="p3Desc">Zeroes internal collision index</span>
+      <span class="preset-desc" data-i18n="p3Desc">Zeroes internal collision index (no wall shift)</span>
     </button>
     <button type="button" class="preset-btn" data-flags="7" aria-pressed="false">
       <span class="preset-idx">05</span>
       <b data-i18n="p4Name">All breakthroughs</b>
-      <span class="preset-desc" data-i18n="p4Desc">CFRP + ORU + cooperative slots</span>
+      <span class="preset-desc" data-i18n="p4Desc">CFRP + ORU (10.7 GW) + slots</span>
     </button>
   </div>
 
@@ -250,12 +250,12 @@
   <div class="stress-dual">
     <div class="custom-sat" id="custom-sat">
       <p class="eyebrow" data-i18n="csatEyebrow">Test your own satellite design</p>
-      <h3 class="csat-title" data-i18n="csatTitle">What if your hardware beats 13 kg/kW?</h3>
+      <h3 class="csat-title" data-i18n="csatTitle">What if your hardware beats 22.9 kg/kW?</h3>
       <div class="csat-slider-wrap">
         <label for="csat-kg" data-i18n="csatLabel">Specific mass (kg per kW of AI compute)</label>
         <div class="csat-slider-row">
-          <input type="range" id="csat-kg" min="4" max="120" step="1" value="13">
-          <output id="csat-kg-out" for="csat-kg">13 kg/kW</output>
+          <input type="range" id="csat-kg" min="4" max="120" step="0.1" value="22.9">
+          <output id="csat-kg-out" for="csat-kg">22.9 kg/kW</output>
         </div>
       </div>
       <div class="csat-metrics">
@@ -263,7 +263,7 @@
         <div class="csat-metric"><strong id="csat-al"> - </strong><span data-i18n="csatAlLabel">Al₂O₃ at 100 GW</span></div>
         <div class="csat-metric"><strong id="csat-rockets"> - </strong><span data-i18n="csatRocketsLabel">Rockets/yr at 100 GW</span></div>
       </div>
-      <p class="csat-challenge"><a class="link" id="csat-mailto" href="mailto:antoineolivier@keplercircle.org?subject=Orbital%20AI%20Walls%20%E2%80%94%20Custom%20parameters" data-i18n="csatChallenge">Disagree with a constant? Email your numbers →</a></p>
+      <p class="csat-challenge"><a class="link" id="csat-mailto" href="mailto:antoineolivier@keplercircle.org?subject=Orbital%20AI%20Walls%20-%20Custom%20parameters" data-i18n="csatChallenge">Disagree with a constant? Email your numbers →</a></p>
     </div>
 
     <div class="ovg-block" id="ovg-block">
@@ -326,8 +326,8 @@
           <div class="params">
             <h3 data-i18n="appAdvParams">Advanced parameters</h3>
             <label class="switch"><input type="checkbox" id="f-oru"><span><b data-i18n="p2Name">Modular servicing (ORU)</b> <span data-i18n="p2Desc">Swap worn units, keep the satellite</span></span></label>
-            <label class="switch"><input type="checkbox" id="f-cfrp"><span><b data-i18n="p1Name">Carbon-fibre structure (CFRP)</b> <span data-i18n="p1Desc">Less aluminium to burn up</span></span></label>
-            <label class="switch"><input type="checkbox" id="f-slots"><span><b data-i18n="p3Name">Cooperative slots</b> <span data-i18n="p3Desc">Zeroes the internal collision index</span></span></label>
+            <label class="switch"><input type="checkbox" id="f-cfrp"><span><b data-i18n="p1Name">Carbon-fiber structure (CFRP)</b> <span data-i18n="p1Desc">Less aluminum to burn up</span></span></label>
+            <label class="switch"><input type="checkbox" id="f-slots"><span><b data-i18n="p3Name">Cooperative slots</b> <span data-i18n="p3Desc">Zeroes internal collision index (no wall shift)</span></span></label>
             <label class="field"><span><b data-i18n="appGamma">Link demand Γ</b> <span data-i18n="appGammaNote">Only binds at L1</span></span><span class="unit"><input type="number" id="f-gamma" min="0" step="1" inputmode="decimal"> bits/J</span></label>
             <label class="field"><span><b data-i18n="appL1Dist">L1 distance</b> <span id="link-capacity"></span></span><span class="unit"><input type="number" id="f-au" min="0.01" step="0.01" inputmode="decimal"> AU</span></label>
             <p class="field-error" id="fleet-error" role="alert" hidden></p>
@@ -417,7 +417,7 @@
         <div class="cinema-panel-head">
           <p class="eyebrow" data-i18n="verifyEyebrow">Deterministic audit</p>
           <h3 class="cinema-h3" data-i18n="verifyTitle">Verify the 105 KB binary offline</h3>
-          <p class="cinema-sub" data-i18n="verifySub">Zero backend APIs. Every number on this page is computed live in your browser from one self-contained Rust/WASM module. Tap any <span class="live-sample">dotted figure</span> to inspect its exact call.</p>
+          <p class="cinema-sub" data-i18n="verifySub">Zero backend APIs. Every wall and count on this page is computed live in your browser from one self-contained Rust/WASM module. Tap any <span class="live-sample">dotted figure</span> to inspect its exact call.</p>
         </div>
         <div class="verify-grid">
           <div class="verify-col">
@@ -467,14 +467,14 @@ node verify-v2.mjs</code></pre>
     <div class="about-bio">
       <p class="eyebrow" data-i18n="aboutEyebrow">About the author · France</p>
       <h2 id="about-title">Antoine Olivier</h2>
-      <p class="about-role" data-i18n="aboutRole">French Independent Researcher · Aviation systems background · Verifiable AI &amp; computational physics</p>
+      <p class="about-role" data-i18n="aboutRole">Independent researcher · France · Verifiable AI &amp; computational physics</p>
       <div class="bio-story">
-        <p data-i18n="bioP1">Independent researcher in France building verifiable computational physics, Rust/WASM engines, and machine-checked Lean 4 bounds via an adversarial multi-AI harness (<b>Kerval</b>).</p>
+        <p data-i18n="bioP1">Independent researcher in France building verifiable computational physics, Rust/WASM engines, and machine-checked Lean 4 bounds via a <b>Multi-AI Adversarial Audit</b> workflow.</p>
         <p data-i18n="bioP2">My workflow is simple: stress-test frontier claims from first principles, ship self-contained code anyone can audit offline, and publish negative results whenever my own ideas break.</p>
       </div>
       <p class="bio-recruiter" data-i18n="bioRecruiter">Open to high-velocity R&amp;D, systems modeling, and verifiable AI roles (SpaceX, xAI, and frontier labs).</p>
       <div class="bio-actions">
-        <a class="cta-btn primary" href="mailto:antoineolivier@keplercircle.org?subject=Orbital%20AI%20Walls%20%E2%80%94%20Parameters%20%2F%20Role" data-i18n="ctaBtnEmail">Email Antoine directly →</a>
+        <a class="cta-btn primary" href="mailto:antoineolivier@keplercircle.org?subject=Orbital%20AI%20Walls%20-%20Parameters%20%2F%20Role" data-i18n="ctaBtnEmail">Email Antoine directly →</a>
         <button type="button" class="action-pill" id="btn-print-profile" data-i18n="btnPrintProfile">1-page PDF ⎙</button>
         <a class="cta-btn" href="https://github.com/antoine-olivier/orbital-ai-walls" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
         <a class="cta-btn" href="https://x.com/_antoineolivier" target="_blank" rel="noopener noreferrer">X (@_antoineolivier)</a>
@@ -484,31 +484,31 @@ node verify-v2.mjs</code></pre>
 
   <div class="rigor-grid" id="rigor-grid">
     <article class="rigor-card">
-      <span class="rigor-num accent">24 h</span>
-      <h3>End-to-end sprint</h3>
-      <p>Rust/WASM physics engine, Lean 4 formal bounds, and WebGL2 visualization built and audited in a single day.</p>
+      <span class="rigor-num accent">57 tests</span>
+      <h3>0 external crates · 7 Lean 4 bounds</h3>
+      <p>57 Rust unit tests, 0 external crates, and 7 machine-checked Lean 4 arithmetic bounds.</p>
     </article>
     <article class="rigor-card">
       <span class="rigor-num">8 reviews</span>
-      <h3>Hostile scientific audits</h3>
-      <p>5 blind reviews and 3 counter-reviews across Claude, Gemini, and GPT caught thermal bugs, rounding flaws, and framing drift.</p>
+      <h3>LLM cross-model reviews</h3>
+      <p>8 LLM cross-model reviews (no human peer review yet): 5 blind reviews and 3 counter-reviews across Claude, Gemini, and GPT caught thermal, rounding, and framing flaws.</p>
     </article>
     <article class="rigor-card">
       <span class="rigor-num">0 hype</span>
       <h3>Retired our own guard</h3>
-      <p>Proved our own NVFP4 radiation-hardening idea unnecessary under true FP32 scaling (max = 448) and retired it openly.</p>
+      <p>Retired our own ScaleGuard: blind to in-range flips once FP32 scaling is restored.</p>
     </article>
     <article class="rigor-card">
-      <span class="rigor-num">56 + 7</span>
-      <h3>Rust tests &amp; Lean 4 bounds</h3>
-      <p>105 KB zero-import WASM binary anyone can hash and verify offline with zero backend APIs.</p>
+      <span class="rigor-num">105 KB</span>
+      <h3>Offline WASM binary</h3>
+      <p>Zero-import WASM binary anyone can hash and verify offline with zero backend APIs.</p>
     </article>
   </div>
 
   <div class="work-strip" id="work-strip">
     <div class="work-item"><span class="bound-idx">01 · LEAN 4 &amp; MATH</span><b>Certified Prime Gaps &amp; Erdős #7</b><span>Machine-checked Lean 4 kernels (Chen / Polymath 8b bit-exact alignment) &amp; Erdős #7 odd covering in Go · <a class="link" href="https://orcid.org/0009-0009-9710-3682" target="_blank" rel="noopener noreferrer">ORCID →</a> · <a class="link" href="https://zenodo.org/search?q=metadata.creators.person_or_org.identifiers.identifier%3A0009-0009-9710-3682" target="_blank" rel="noopener noreferrer">5 Zenodo DOIs →</a></span></div>
-    <div class="work-item"><span class="bound-idx">02 · KERVAL HARNESS</span><b>Adversarial Multi-AI Research Engine</b><span>Cross-model auditing pipeline (Claude, Gemini, GPT) with blind hostile reviews and hard falsification gates · <a class="link" href="https://github.com/antoine-olivier" target="_blank" rel="noopener noreferrer">GitHub →</a></span></div>
-    <div class="work-item"><span class="bound-idx">03 · FLAGSHIP OPEN PRODUCT (2017–2026)</span><b>AZERTY Global Standard</b><span>Born in 2017 to fix Windows’ legacy French AZERTY (no native <code>É</code>, <code>Ç</code>, or <code>« »</code>), massively accelerated with AI across Windows, macOS &amp; Linux · <a class="link" href="https://azerty.global" target="_blank" rel="noopener noreferrer">azerty.global →</a> · <a class="link" id="azerty-x-link" href="https://x.com/_antoineolivier" target="_blank" rel="noopener noreferrer">X article →</a></span></div>
+    <div class="work-item"><span class="bound-idx">02 · MULTI-AI ADVERSARIAL AUDIT</span><b>Multi-AI Adversarial Audit</b><span>Cross-model auditing pipeline (Claude, Gemini, GPT) with blind hostile reviews and hard falsification gates · <a class="link" href="https://github.com/antoine-olivier" target="_blank" rel="noopener noreferrer">GitHub →</a></span></div>
+    <div class="work-item"><span class="bound-idx">03 · FLAGSHIP OPEN PRODUCT (2017–2026)</span><b>AZERTY Global Standard</b><span>Born in 2017 to fix Windows’ legacy French AZERTY (no native <code>É</code>, <code>Ç</code>, or <code>« »</code>), massively accelerated with AI across Windows, macOS &amp; Linux · <a class="link" href="https://azerty.global" target="_blank" rel="noopener noreferrer">azerty.global →</a></span></div>
   </div>
 
   <div class="open-q" id="open-q">
@@ -518,19 +518,19 @@ node verify-v2.mjs</code></pre>
         <span class="bound-idx">Q1</span>
         <h4>Re-entry Al₂O₃ ablation fraction</h4>
         <p>On V3 Starlink-scale structures, what real mass fraction survives as non-alumina CFRP/ceramic vs. vaporizing into stratospheric Al₂O₃?</p>
-        <a class="oq-reply" href="mailto:antoineolivier@keplercircle.org?subject=Re%3A%20Q1%20%E2%80%94%20Re-entry%20Al2O3%20ablation%20fraction" data-i18n="oqReply">Reply with data →</a>
+        <a class="oq-reply" href="mailto:antoineolivier@keplercircle.org?subject=Re%3A%20Q1%20-%20Re-entry%20Al2O3%20ablation%20fraction" data-i18n="oqReply">Reply with data →</a>
       </article>
       <article class="oq-item">
         <span class="bound-idx">Q2</span>
         <h4>Vacuum radiator areal mass</h4>
         <p>Can deployed multi-MW heat-pipe radiators beat 5 kg/m² including micrometeoroid armor and pumped loops over a 5-year mission?</p>
-        <a class="oq-reply" href="mailto:antoineolivier@keplercircle.org?subject=Re%3A%20Q2%20%E2%80%94%20Vacuum%20radiator%20areal%20mass" data-i18n="oqReply">Reply with data →</a>
+        <a class="oq-reply" href="mailto:antoineolivier@keplercircle.org?subject=Re%3A%20Q2%20-%20Vacuum%20radiator%20areal%20mass" data-i18n="oqReply">Reply with data →</a>
       </article>
       <article class="oq-item">
         <span class="bound-idx">Q3</span>
         <h4>Deep-space optical downlink from 0.01 AU</h4>
-        <p>What laser terminal mass and pointing budget are needed to push Sun–Earth L1 past the 112 Gbit/s NASA Psyche laser link scaling?</p>
-        <a class="oq-reply" href="mailto:antoineolivier@keplercircle.org?subject=Re%3A%20Q3%20%E2%80%94%20L1%20optical%20downlink%20from%200.01%20AU" data-i18n="oqReply">Reply with data →</a>
+        <p>What laser terminal mass and pointing budget are needed to push Sun–Earth L1 past the 111.6 Gbit/s single-terminal NASA Psyche DSOC 1/r² scaling?</p>
+        <a class="oq-reply" href="mailto:antoineolivier@keplercircle.org?subject=Re%3A%20Q3%20-%20L1%20optical%20downlink%20from%200.01%20AU" data-i18n="oqReply">Reply with data →</a>
       </article>
     </div>
   </div>
@@ -542,7 +542,7 @@ node verify-v2.mjs</code></pre>
       <p class="cta-desc" data-i18n="ctaDesc">Building orbital compute, Starlink optics, Starship tankers, or vacuum radiators? Email me a parameter to test or reach out directly on X.</p>
     </div>
     <div class="cta-actions">
-      <a class="cta-btn primary" href="mailto:antoineolivier@keplercircle.org?subject=Orbital%20AI%20Walls%20%E2%80%94%20Flight%20parameters" data-i18n="ctaBtnEmail">Email Antoine directly →</a>
+      <a class="cta-btn primary" href="mailto:antoineolivier@keplercircle.org?subject=Orbital%20AI%20Walls%20-%20Flight%20parameters" data-i18n="ctaBtnEmail">Email Antoine directly →</a>
       <a class="cta-btn" href="https://x.com/_antoineolivier" target="_blank" rel="noopener noreferrer" data-i18n="ctaBtnX">DM on X (@_antoineolivier)</a>
     </div>
   </div>
@@ -551,7 +551,7 @@ node verify-v2.mjs</code></pre>
     <a class="contact-pill primary" href="https://x.com/_antoineolivier" target="_blank" rel="noopener noreferrer">X / Twitter<span>@_antoineolivier</span></a>
     <a class="contact-pill" href="https://github.com/antoine-olivier/orbital-ai-walls" target="_blank" rel="noopener noreferrer">GitHub<span>antoine-olivier/orbital-ai-walls</span></a>
     <a class="contact-pill" href="https://orcid.org/0009-0009-9710-3682" target="_blank" rel="noopener noreferrer">ORCID<span>0009-0009-9710-3682</span></a>
-    <a class="contact-pill primary" href="mailto:antoineolivier@keplercircle.org?subject=Orbital%20AI%20Walls%20%E2%80%94%20Flight%20parameters"><em class="contact-label" data-i18n="contactEmail">Direct email</em><span>antoineolivier@keplercircle.org</span></a>
+    <a class="contact-pill primary" href="mailto:antoineolivier@keplercircle.org?subject=Orbital%20AI%20Walls%20-%20Flight%20parameters"><em class="contact-label" data-i18n="contactEmail">Direct email</em><span>antoineolivier@keplercircle.org</span></a>
   </div>
 
   <footer class="foot">

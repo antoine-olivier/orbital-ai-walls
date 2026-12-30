@@ -127,11 +127,12 @@ function renderStressTest() {
   renderOrbitVsGround();
 }
 
-let customKg = 13;
+const DEFAULT_CUSTOM_KG = 22.9;
+let customKg = DEFAULT_CUSTOM_KG;
 function renderCustomSat() {
   if (!$('csat-wall') || !fleet) return;
   const tr = I18N.t();
-  const refWall = walls[0]; // Ultra-light WASM wall for current flags
+  const refWall = walls[0]; // Optimistic FCC 4 t WASM wall for current flags
   const refFleet = engine.pareto({ gw: 100, model: 0, flags: state.flags, gamma: state.gamma, au: state.au });
   const refLeo = orbitDesigns(refFleet, SHOWN.orbit)[SHOWN.size].d;
   const refKgKw = refLeo.mass_kg / (100 * 1e6);
@@ -139,14 +140,15 @@ function renderCustomSat() {
   const impliedWall = Number.isFinite(refWall) ? refWall * ratio : Infinity;
   const al100t = (refLeo.al2o3_gg_year * 1000) / ratio;
   const rockets100Yr = (refLeo.n_launches_20yr / 20) / ratio;
-  if ($('csat-kg-out')) $('csat-kg-out').textContent = `${customKg} kg/kW`;
+  if ($('csat-kg') && document.activeElement !== $('csat-kg')) $('csat-kg').value = customKg;
+  if ($('csat-kg-out')) $('csat-kg-out').textContent = `${upTo(customKg, 1)} kg/kW`;
   $('csat-wall').textContent = Number.isFinite(impliedWall) ? `${gwLimit(impliedWall)} GW` : `>${GW_MAX} GW`;
   $('csat-al').textContent = `${int(al100t)} ${tr.burnAlUnit}`;
   $('csat-rockets').textContent = `${int(rockets100Yr)} ${tr.burnLaunchUnit}`;
   const csatMail = $('csat-mailto');
   if (csatMail) {
-    const body = `Testing ${customKg} kg/kW -> implied orbital wall: ${Number.isFinite(impliedWall) ? gwLimit(impliedWall) + ' GW' : '>' + GW_MAX + ' GW'}. Here is the parameter I think should change:`;
-    csatMail.href = `mailto:antoineolivier@keplercircle.org?subject=${encodeURIComponent('Orbital AI Walls — Custom parameter challenge')}&body=${encodeURIComponent(body)}`;
+    const body = `Testing ${upTo(customKg, 1)} kg/kW -> implied orbital wall: ${Number.isFinite(impliedWall) ? gwLimit(impliedWall) + ' GW' : '>' + GW_MAX + ' GW'}. Here is the parameter I think should change:`;
+    csatMail.href = `mailto:antoineolivier@keplercircle.org?subject=${encodeURIComponent('Orbital AI Walls - Custom parameter challenge')}&body=${encodeURIComponent(body)}`;
   }
 }
 
@@ -199,12 +201,12 @@ function renderEvidenceTab(idx) {
   });
 
   const rawW = [
-    Number.isFinite(walls[0]) ? walls[0] : 18.04,
+    Number.isFinite(walls[0]) ? walls[0] : 10.72,
     Number.isFinite(walls[1]) ? walls[1] : 7.15,
     Number.isFinite(walls[2]) ? walls[2] : 4.13,
     Number.isFinite(walls[3]) ? walls[3] : 6.08,
   ];
-  const maxAxis = Math.max(20, Math.ceil(Math.max(...rawW) / 5) * 5);
+  const maxAxis = Math.max(15, Math.ceil(Math.max(...rawW) / 5) * 5);
 
   const svgs = [
     `<svg viewBox="0 0 560 250" role="img" aria-label="Orbital wall by mass study">
@@ -219,7 +221,7 @@ function renderEvidenceTab(idx) {
           <text x="${x}" y="238" text-anchor="middle" fill="#6f7a8a" font-family="IBM Plex Sans,sans-serif" font-size="11">${v} GW</text>`;
       }).join('')}
       ${[
-        [tr.models[0].split(' (')[0], '13 kg/kW', rawW[0], 'url(#g-sun)', '#ffd9a0', 48],
+        [tr.models[0].split(' (')[0], '22.9 kg/kW', rawW[0], 'url(#g-sun)', '#ffd9a0', 48],
         [tr.models[1].split(' (')[0], '34 kg/kW', rawW[1], 'url(#g-emb)', '#ff8a66', 98],
         [tr.models[3].split(' (')[0], '40–115 kg/kW', rawW[3], 'url(#g-emb)', '#ff7347', 148],
         [tr.models[2].split(' (')[0], '59 kg/kW', rawW[2], 'url(#g-emb)', '#ff5a2b', 198],
@@ -356,8 +358,8 @@ function renderEvidenceTab(idx) {
       <text x="6" y="24" fill="#8f9bad" font-family="Inter,sans-serif" font-size="11.5">${sv.glareHead}</text>
       ${[
         [sv.glareBare, 57.74, 'url(#g-red)', '#ff5a2b', 64, sv.lost('57.7%')],
-        [sv.glareVisor, 1.04, 'url(#g-grn)', '#ffd9a0', 114, sv.lost('1.0%')],
-        [sv.glareMirror, 0, 'url(#g-grn)', '#5ce69a', 164, sv.lost('0%')],
+        [sv.glareVisor, 45.5, 'url(#g-red)', '#ff8a66', 114, sv.lost('45.5%')],
+        [sv.glareMirror, 0, 'url(#g-grn)', '#5ce69a', 164, sv.lost('0.0%')],
       ].map(([label, pctVal, fill, dot, y, txt]) => {
         const bw = (pctVal / 65) * 310;
         const bar = bw > 0 ? `<rect x="176" y="${y - 12}" width="${bw.toFixed(1)}" height="16" fill="${fill}" rx="8"/>` : '';
@@ -436,10 +438,20 @@ function renderFleet() {
 
 let wasDead = false;
 
+function shownDesign(data, preferOrbit = SHOWN.orbit) {
+  const orb = orbitDesigns(data, preferOrbit);
+  const def = orb[SHOWN.size].d;
+  if (def.walls.passes) return def;
+  const orbPass = orb.find(({ d }) => d.walls.passes);
+  if (orbPass) return orbPass.d;
+  const anyPass = orbital(data).find((d) => d.walls.passes);
+  return anyPass ?? def;
+}
+
 function renderGiants(passing, total) {
   const tr = I18N.t();
   const dead = passing === 0;
-  const shown = orbitDesigns(fleet, SHOWN.orbit)[SHOWN.size].d;
+  const shown = shownDesign(fleet);
   $('top').classList.toggle('is-dead', dead);
   giant($('g-power'), upTo(state.gw, 1), 'GW');
   giant($('g-pass'), int(shown.n_obj), '');
@@ -470,7 +482,9 @@ function renderGiants(passing, total) {
   const alRatio = shown.al2o3_gg_year / probe.alumina;
   const rocketsYr = shown.n_launches_20yr / 20;
   if (badgeText) {
-    badgeText.textContent = dead ? tr.badgeWallHit : tr.badgeViable;
+    badgeText.textContent = dead
+      ? tr.badgeWallHit
+      : (typeof tr.badgeViable === 'function' ? tr.badgeViable(passing, total) : tr.badgeViable);
   }
   if (badgeLink) badgeLink.hidden = !dead;
   if (badge && dead && !wasDead) {
@@ -508,8 +522,10 @@ let wasBurnBroken = false;
 
 function renderStory() {
   const tr = I18N.t();
-  const leo = orbitDesigns(fleet, SHOWN.orbit)[SHOWN.size].d;
-  const l1 = orbitDesigns(fleet, 3)[SHOWN.size].d;
+  const leoOrb = orbitDesigns(fleet, SHOWN.orbit);
+  const leo = (leoOrb[SHOWN.size].d.walls.passes ? leoOrb[SHOWN.size].d : leoOrb.find(({ d }) => d.walls.passes)?.d) ?? leoOrb[SHOWN.size].d;
+  const l1Orb = orbitDesigns(fleet, 3);
+  const l1 = (l1Orb[SHOWN.size].d.walls.passes ? l1Orb[SHOWN.size].d : l1Orb.find(({ d }) => d.walls.passes)?.d) ?? l1Orb[SHOWN.size].d;
   const t = toUnit(state.gw);
   const wallPct = `${toUnit(clamp(walls[state.model], GW_MIN, GW_MAX)) * 100}%`;
   if ($('power-slider-2')) {
@@ -558,13 +574,16 @@ function renderStory() {
   giant($('w-l1-factor'), `${fix(l1LaunchRatio, 2)}×`, '');
   $('wu-l1').textContent = tr.l1FactorLabel(int(l1.n_launches_20yr), int(leo.n_launches_20yr));
   giant($('w-l1-rtt'), fix(l1.latency_delta_s, 1), 's');
-  giant($('w-l1-link'), sig(fleet.dsoc_bps / 1e9, 3), 'Gbit/s');
+  giant($('w-l1-link'), sig(fleet.dsoc_bps / 1e9, 4), 'Gbit/s');
 
-  l1Scene?.set({ rtt: l1.latency_delta_s, factor: l1LaunchRatio });
+  l1Scene?.set({ rtt: l1.latency_delta_s, factor: l1LaunchRatio, au: state.au });
+  if ($('l1-badge-text') && (!l1Scene?.ping || l1Scene.ping.done) && typeof tr.l1BadgeIdleAt === 'function') {
+    $('l1-badge-text').textContent = tr.l1BadgeIdleAt(fix(l1.latency_delta_s, 1));
+  }
 }
 
 function renderScene(passing) {
-  const shown = orbitDesigns(fleet, SHOWN.orbit)[SHOWN.size].d;
+  const shown = shownDesign(fleet);
   orbitScene?.set({ t: toUnit(state.gw), count: shown.n_obj, haze: shown.al2o3_gg_year / probe.alumina, passing });
 }
 
@@ -1017,6 +1036,7 @@ function toHash() {
   if (state.tilt) p.set('tilt', state.tilt);
   for (const k of ['elev', 'dep']) if (state[k] !== SKY_DEFAULTS[k]) p.set(k, state[k]);
   if (state.custom) p.set('fit', ['d', 'albedo', 'f0', 'n', 'm'].map((k) => state.custom[k]).join('_'));
+  if (Math.abs(customKg - DEFAULT_CUSTOM_KG) > 1e-6) p.set('kg', customKg);
   return p.toString();
 }
 
@@ -1041,6 +1061,7 @@ function fromHash() {
   const fit = (p.get('fit') ?? '').split('_').map(Number);
   state.custom = fit.length === 5 && fit.every(Number.isFinite) ? { d: fit[0], albedo: fit[1], f0: fit[2], n: fit[3], m: fit[4] } : null;
   state.surface = number('surface', 0, state.custom ? 3 : 2, 0, true);
+  customKg = number('kg', 4, 120, DEFAULT_CUSTOM_KG);
   return true;
 }
 
@@ -1118,6 +1139,7 @@ function bindControls() {
   $('csat-kg')?.addEventListener('input', (e) => {
     customKg = Number(e.target.value);
     renderCustomSat();
+    saveLater();
   });
   $('btn-print-profile')?.addEventListener('click', () => window.print());
   const progressBar = $('read-progress-bar');

@@ -1,7 +1,7 @@
 'use strict';
 
 /*
- * Sections 2 & 3 — Lightweight HiDPI Canvas 2D cinematic scenes
+ * Sections 2 & 3 - Lightweight HiDPI Canvas 2D cinematic scenes
  * (zero extra WebGL contexts, razor-sharp anti-aliased vector & particle motion):
  *   - BurnupScene: curved Earth limb + stratosphere band + live re-entry meteor shower
  *                  whose density & alumina haze scale with WASM n_obj and al2o3_gg_year.
@@ -196,7 +196,7 @@ class BurnupScene {
       ctx.font = '600 11.5px "IBM Plex Mono", monospace';
       ctx.fillStyle = heat > 0.35 ? 'rgba(255, 165, 125, 0.88)' : 'rgba(180, 208, 245, 0.72)';
       ctx.textAlign = 'right';
-      ctx.fillText(tr ? tr.canvasOzone(limTxt) : `OZONE LAYER · ${limTxt} t/yr LIMIT`, labelX, labelY);
+      ctx.fillText(tr ? tr.canvasOzone(limTxt) : `ALUMINA BUDGET · ${limTxt} t/yr ASSUMED`, labelX, labelY);
 
       // Clear visual callout for the re-entry streaks in upper-right space.
       const tagX = Math.min(cw - 28, cw * 0.88);
@@ -394,6 +394,7 @@ class L1Scene {
     this.time = 0;
     this.rtt = 10.0;
     this.factor = 4.77;
+    this.au = 0.01;
     this.ping = null;
     this.onPing = null;
     this.earthTex = null;
@@ -422,9 +423,10 @@ class L1Scene {
     load('./assets/earth-clouds.jpg', (img) => { this.cloudTex = img; });
   }
 
-  set({ rtt = 10.0, factor = 4.77 }) {
+  set({ rtt = 10.0, factor = 4.77, au = 0.01 }) {
     this.rtt = Math.max(1, rtt);
     this.factor = Math.max(1, factor);
+    this.au = Math.max(0.01, au);
     if (this.still) this.draw(0);
   }
 
@@ -552,7 +554,12 @@ class L1Scene {
 
     let pos = 0;
     let returning = false;
-    let caption = tr ? tr.canvasL1Caption : '1.5 million km · real-time speed of light';
+    const distKm = this.au * 149597870.7;
+    const distM = (distKm / 1e6).toFixed(1);
+    const rttTxt = this.rtt.toFixed(1);
+    let caption = tr
+      ? (typeof tr.canvasL1Caption === 'function' ? tr.canvasL1Caption(distM, rttTxt) : tr.canvasL1Caption)
+      : `${distM}M km · ${rttTxt} s real-time light RTT`;
 
     if (this.ping) {
       if (!this.ping.done) {
@@ -569,7 +576,7 @@ class L1Scene {
         }
       }
       if (!this.ping.done) {
-        const km = (Math.round((returning ? 1.5e6 * (1 - pos) : 1.5e6 * pos) / 1000) * 1000).toLocaleString(loc);
+        const km = (Math.round((returning ? distKm * (1 - pos) : distKm * pos) / 1000) * 1000).toLocaleString(loc);
         caption = returning
           ? (tr ? tr.canvasL1Ret(this.ping.age.toFixed(1), this.ping.dur.toFixed(1)) : `1st token returning · ${this.ping.age.toFixed(1)} s / ${this.ping.dur.toFixed(1)} s`)
           : (tr ? tr.canvasL1Send(km, this.ping.age.toFixed(1)) : `Prompt travelling at light speed · ${km} km (${this.ping.age.toFixed(1)} s)`);
@@ -606,7 +613,7 @@ class L1Scene {
     ctx.fill();
 
     // Distance & live pulse caption (with dark halo so orbital dots never wash it out).
-    const shownCaption = narrowL1 && !activePing ? '1.5M km · 10.0 s' : caption;
+    const shownCaption = narrowL1 && !activePing ? `${distM}M km · ${rttTxt} s` : caption;
     ctx.font = '500 12px "IBM Plex Mono", monospace';
     ctx.textAlign = 'center';
     ctx.strokeStyle = 'rgba(0, 0, 0, 0.92)';

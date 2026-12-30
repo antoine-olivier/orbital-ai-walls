@@ -37,7 +37,10 @@ pub enum MassModel {
 impl MassModel {
     pub fn kg_kw(self, kw: f64) -> f64 {
         match self {
-            Self::Optimistic => 13.3,
+            // Bottom-up FCC 4,000 kg / 175 kW dry-mass envelope (22.857 kg/kW):
+            // 4.80 PV (4.8 m^2/kW @ 1 kg/m^2) + 6.39 double-sided radiator (1.28 m^2 panel/kW @ 5 kg/m^2)
+            // + 4.50 compute/cold-plates/power + 7.17 bus/structure/avionics/propulsion.
+            Self::Optimistic => 4000. / 175.,
             Self::JplLow => 34.,
             Self::JplHigh => 59.,
             // Linear scenario between ASCEND endpoints, clamped outside the data.
@@ -247,8 +250,10 @@ fn evaluate(gw: f64, model: MassModel, s: Scenario, regime: Regime, n: u64, rate
         compute_area_m2(kw, 350., 0.9, if deep { 0. } else { 200. }, Supply::Solar).unwrap()
     };
     let rad = if ground { 0. } else { jpl_rad.max(a_sb_high) };
-    let extra_rad_kg_kw = if orbital_kw > 0. {
-        (rad - jpl_rad).max(0.) * 5.0 / orbital_kw
+    // Double-sided physical radiator panel mass above JPL 2.50 m^2/kW emitting (1.25 m^2 panel/kW) at 5 kg/m^2 panel.
+    // Optimistic (22.86 kg/kW) already includes the full 6.39 kg/kW LEO double-sided radiator in its bottom-up budget.
+    let extra_rad_kg_kw = if orbital_kw > 0. && model != MassModel::Optimistic {
+        (rad - jpl_rad).max(0.) / 2.0 * 5.0 / orbital_kw
     } else {
         0.
     };
@@ -460,8 +465,8 @@ mod tests {
         assert_eq!(small.internal_index, 0.);
         assert!(small.debris_index > 0.);
         let (small, large) = pair(Ascend);
-        // Includes +0.284 kg/kW extra radiator mass above JPL 2.50 m^2/kW in LEO.
-        near(large.mass_kg / small.mass_kg, 2.784, 0.01);
+        // Includes +0.142 kg/kW double-sided panel radiator excess above JPL 2.50 m^2/kW in LEO.
+        near(large.mass_kg / small.mass_kg, 2.790, 0.01);
         assert!(large.fragments_10cm / small.fragments_10cm > 68.);
         assert_eq!(Ascend.kg_kw(10400.), 115.);
     }
@@ -593,5 +598,32 @@ mod tests {
         let f = compute_pareto_frontier(1.0005, Optimistic, Scenario::default()).unwrap();
         let orbital_pass = f.designs[1..].iter().filter(|d| d.walls.passes()).count();
         assert_eq!(orbital_pass, 19);
+    }
+    #[test]
+    fn headline_ceilings_and_equality_boundaries() {
+        let base = Scenario {
+            modular: false,
+            cfrp: false,
+            ..Scenario::default()
+        };
+        let d_base = evaluate(1., Optimistic, base, Ddsso550, 5715, 175.);
+        let d_full = evaluate(1., Optimistic, Scenario::default(), Ddsso550, 5715, 175.);
+        let d_jpl34 = evaluate(1., JplLow, Scenario::default(), Ddsso550, 5715, 175.);
+        let d_jpl59 = evaluate(1., JplHigh, Scenario::default(), Ddsso550, 5715, 175.);
+        let d_asc = evaluate(1., Ascend, Scenario::default(), Ddsso550, 5715, 175.);
+        // Alumina ceilings (10 Gg/yr / al2o3_gg_year at 1 GW)
+        near(10. / d_base.al2o3_gg_year, 2.144, 0.01);
+        near(10. / d_full.al2o3_gg_year, 10.719, 0.01);
+        near(10. / d_jpl34.al2o3_gg_year, 7.176, 0.01);
+        near(10. / d_jpl59.al2o3_gg_year, 4.143, 0.01);
+        near(10. / d_asc.al2o3_gg_year, 6.104, 0.01);
+        // L1 launch capacity (with and without ORU)
+        let l1_oru = evaluate(1., Optimistic, Scenario::default(), L1Heliocentric, 5715, 175.);
+        let l1_no_oru = evaluate(1., Optimistic, base, L1Heliocentric, 5715, 175.);
+        near(l1_oru.capacity_gw, 4.137, 0.01);
+        near(l1_no_oru.capacity_gw, 1.655, 0.01);
+        // Exact equality boundary: n == 100_000 triggers rubin wall
+        let eq_rubin = evaluate(10., Optimistic, Scenario::default(), Ddsso550, 100_000, 100.);
+        assert!(eq_rubin.walls.rubin);
     }
 }

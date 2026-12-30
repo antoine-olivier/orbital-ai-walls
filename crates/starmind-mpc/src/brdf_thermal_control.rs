@@ -6,6 +6,8 @@ use std::f64::consts::PI;
 
 pub const LIMIT: f64 = 0.30;
 const VISOR: f64 = 6.84;
+/// Approximate projected bus + solar-array area [m^2] of a Starlink v1.0/1.5 VisorSat (Mallama 2021).
+const VISORSAT_AREA_M2: f64 = 28.0;
 const COLD: f64 = 320.;
 const LEAK: f64 = 0.0045;
 
@@ -19,17 +21,18 @@ pub struct Optics {
     pub reference_mag: f64,
 }
 impl Optics {
+    /// Area-scaled VisorSat diffuse floor: scales Mallama (2021) V = 6.84 from ~28 m^2 VisorSat to 840 m^2 AI1 facet.
     pub fn visor_limit() -> Self {
         Self {
             diffuse_fraction: 1.,
             diffuse_albedo: 1.,
             fresnel: 0.,
             exponent: 0.,
-            reference_mag: VISOR,
+            reference_mag: VISOR - 2.5 * (AI1_PV / VISORSAT_AREA_M2).log10(),
         }
     }
     /// Two ideal component limits. Match a hypothetical normal-incidence
-    /// peak/mean contrast. Neither a measurement of gloss nor a range correction.
+    /// peak/mean contrast scaled consistently to the 840 m^2 facet area.
     pub fn film_limit() -> Self {
         let d = 1. - 0.975;
         let contrast = 10_f64.powf((VISOR - (-1.7)) / 2.5);
@@ -353,8 +356,8 @@ mod tests {
         let flux = k * k * film.brdf(k, k, 1., k) / base;
         let m0 = film.reference_mag + 5. * (g.range_m / 1e6).log10();
         let v_glint = m0 - 2.5 * flux.log10();
-        // Anchored to normal-incidence Lambertian reference: V_glint ~= -1.715 (not -5.84).
-        assert!(v_glint > -2.0 && v_glint < -1.4, "unexpected glint V={v_glint}");
+        // Area-scaled (840/28 m^2 -> -3.69 mag) normal-incidence specular glint: V_glint ~= -5.41.
+        assert!(v_glint > -5.7 && v_glint < -5.1, "unexpected glint V={v_glint}");
     }
     #[test]
     fn dead_zone_independent_of_requested_budget() {
@@ -363,12 +366,8 @@ mod tests {
         assert!(dark.min_net_loss.unwrap() > LIMIT);
         assert_eq!(dark.points.len(), 1);
         assert!(dark.points[0].relative_flux > 0. && dark.points[0].relative_flux <= 1.);
-        assert_eq!(
-            optimize(Optics::visor_limit(), 30., 6., 0.)
-                .unwrap()
-                .dead_zone,
-            Some(false)
-        );
+        let visor = optimize(Optics::visor_limit(), 30., 6., 0.).unwrap();
+        assert!(visor.min_net_loss.unwrap() < dark.min_net_loss.unwrap());
     }
     #[test]
     fn constrained_front_has_no_dominated_pair() {

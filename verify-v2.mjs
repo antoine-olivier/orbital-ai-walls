@@ -44,24 +44,32 @@ for (const gamma of [111,114]) {
   assert.ok(l1.every(d => Math.abs(d.latency_delta_s - 9.9801) < 0.002));
 }
 console.log("DSOC at 0.01 AU",r.dsoc_bps/1e9,"Gb/s");
-// Dawn-dusk SSO (no eclipse, +0.284 kg/kW radiator mass above 2.50 m^2/kW): ratio ~= 2.7842
+// Dawn-dusk SSO (no eclipse, +0.142 kg/kW double-sided radiator panel mass above 2.50 m^2/kW): ratio ~= 2.7904
 const [small,large] = [r.designs[8],r.designs[13]];
 assert.equal(large.unit_loss / small.unit_loss,100);
-assert.ok(Math.abs(large.mass_kg/small.mass_kg - 2.7842) < 0.001);
+assert.ok(Math.abs(large.mass_kg/small.mass_kg - 2.7904) < 0.002);
 assert.ok(Math.abs(small.a_opt / 1e6 - 6.0785) < 0.002);
 assert.ok(Math.abs(small.a_coll / 1e6 - 3.0392) < 0.002);
-assert.equal(Math.round(small.fragments_10cm), 2595);
-assert.equal(Math.round(large.fragments_10cm), 176863);
+assert.equal(Math.round(small.fragments_10cm), 2588);
+assert.equal(Math.round(large.fragments_10cm), 176695);
 // 30 deg inclined LEO adds +6 kg/kW eclipse battery+PV mass
-assert.ok(Math.abs(r.designs[6].mass_kg / r.designs[1].mass_kg - 2.553) < 0.005);
+assert.ok(Math.abs(r.designs[6].mass_kg / r.designs[1].mass_kg - 2.558) < 0.006);
 assert.ok(Math.abs(fleet(1,3,4).designs[8].al2o3_gg_year / small.al2o3_gg_year - 5) < 1e-12);
 assert.ok(fleet(NaN,0).error);
+// Verify headline LEO alumina ceilings and 10.72 GW cliff
+assert.ok(Math.abs(10 / fleet(1,0,0).designs[9].al2o3_gg_year - 2.1439) < 0.01);
+assert.ok(Math.abs(10 / fleet(1,0,7).designs[9].al2o3_gg_year - 10.7196) < 0.01);
+assert.equal(fleet(10.7,0,7).designs.slice(1).filter(d => d.walls.passes).length, 6);
+assert.equal(fleet(10.73,0,7).designs.slice(1).filter(d => d.walls.passes).length, 0);
 const solar = light(2,30,.30);
 assert.equal(solar.dead_zone,true);
 assert.ok(Math.abs(solar.min_net_loss - 0.5774) < 0.001);
 const visor = light(0,30,.30);
-assert.equal(visor.dead_zone,false);
-assert.ok(Math.abs(visor.min_net_loss - 0.01044) < 0.001);
+assert.equal(visor.dead_zone,true);
+assert.ok(Math.abs(visor.min_net_loss - 0.4554) < 0.001);
+const film = light(1,30,.30);
+assert.equal(film.dead_zone,false);
+assert.ok(film.min_net_loss < 0.001);
 assert.equal(read(w.brdf_json(3,30,6,.30,1,1,0,0,6.84)).dead_zone,false);
 assert.equal(read(w.brdf_json(1,10,10,.30)).dead_zone,null);
 assert.ok(light(1,10,.30).points.every(p => Number.isFinite(p.relative_flux) && p.relative_flux >= 0));

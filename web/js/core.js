@@ -15,10 +15,10 @@ const ORBITS = [
   { regime: 'L1Heliocentric', name: 'Sun–Earth L1', note: 'No re-entry and no trail in the sky. Tankers use up the launch budget.' },
 ];
 const MODELS = [
-  'Ultra-light (13 kg/kW)',
-  'NASA JPL low (34 kg/kW)',
-  'NASA JPL high (59 kg/kW)',
-  'EU ASCEND (40–115 kg/kW)',
+  'Optimistic (FCC 4 t / 22.9 kg/kW)',
+  'Turyshev et al. low (34 kg/kW)',
+  'Turyshev et al. high (59 kg/kW)',
+  'ASCEND secondary (40–115 kg/kW)',
 ];
 
 const CAUSES = {
@@ -85,7 +85,7 @@ const upTo = (x, n) => fmt(x, { maximumFractionDigits: n });
 const sig = (x, n = 3) => fmt(x, { maximumSignificantDigits: n });
 const pct = (x, n = 1) => `${fix(x * 100, n)}%`;
 const gwLimit = (gw) => (gw >= 100 ? int(gw) : fix(gw, 1));
-const gwShort = (gw) => (gw >= 10 ? int(gw) : upTo(gw, 1));
+const gwShort = (gw) => (gw >= 20 ? int(gw) : upTo(gw, 1));
 const unitText = (kw) => (kw >= 1000 ? `${sig(kw / 1000)} MW` : `${sig(kw)} kW`);
 function list(words) {
   if (words.length < 2) return words.join('');

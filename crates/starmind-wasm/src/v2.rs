@@ -208,7 +208,7 @@ mod tests {
         let len = v2_json_len();
         brdf_json(0, 30., 6., 0., 0., 0., 0., 0., 0.);
         assert!(v2_json_len() < len);
-        OUTPUT.with(|s| assert!(s.borrow().contains("\"dead_zone\":false")));
+        OUTPUT.with(|s| assert!(s.borrow().contains("\"dead_zone\":true")));
     }
     #[test]
     fn invalid_inputs_have_json_error() {
