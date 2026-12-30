@@ -137,12 +137,13 @@ class BurnupScene {
       ctx.fillRect(sx, sy, sr, sr);
     }
 
-    // Earth curvature geometry (horizon gently arching across lower third).
-    const earthR = Math.max(cw * 2.1, ch * 2.6);
+    // Earth curvature geometry (higher, clearer glowing horizon on mobile/tablet).
+    const narrow = cw < 820;
+    const earthR = narrow ? Math.max(cw * 1.25, ch * 1.35) : Math.max(cw * 2.1, ch * 2.6);
     const cx = cw * 0.5;
-    const cy = ch * 0.78 + earthR;
-    const stratoR = earthR + ch * 0.14;
-    const upperR = earthR + ch * 0.28;
+    const cy = ch * (narrow ? 0.56 : 0.78) + earthR;
+    const stratoR = earthR + ch * (narrow ? 0.09 : 0.14);
+    const upperR = earthR + ch * (narrow ? 0.18 : 0.28);
 
     // 2. Stratosphere alumina haze band (cool blue when safe -> glowing ember orange when past 25 Gg/yr).
     const hazeGrad = ctx.createRadialGradient(cx, cy, earthR, cx, cy, upperR + ch * 0.12);
@@ -188,25 +189,27 @@ class BurnupScene {
 
     const loc = typeof I18N !== 'undefined' ? I18N.t().locale : 'en-US';
     const tr = typeof I18N !== 'undefined' ? I18N.t() : null;
-    const limTxt = Math.round(this.goal.limitTons).toLocaleString(loc);
-    const labelX = Math.min(cw - 28, cw * 0.88);
-    const labelY = cy - Math.sqrt(Math.max(1, stratoR * stratoR - (labelX - cx) ** 2)) - 9;
-    ctx.font = '600 11.5px "Inter", system-ui, sans-serif';
-    ctx.fillStyle = heat > 0.35 ? 'rgba(255, 165, 125, 0.88)' : 'rgba(180, 208, 245, 0.72)';
-    ctx.textAlign = 'right';
-    ctx.fillText(tr ? tr.canvasOzone(limTxt) : `OZONE LAYER · ${limTxt} t/yr LIMIT`, labelX, labelY);
+    if (!narrow) {
+      const limTxt = Math.round(this.goal.limitTons).toLocaleString(loc);
+      const labelX = Math.min(cw - 28, cw * 0.88);
+      const labelY = cy - Math.sqrt(Math.max(1, stratoR * stratoR - (labelX - cx) ** 2)) - 9;
+      ctx.font = '600 11.5px "IBM Plex Mono", monospace';
+      ctx.fillStyle = heat > 0.35 ? 'rgba(255, 165, 125, 0.88)' : 'rgba(180, 208, 245, 0.72)';
+      ctx.textAlign = 'right';
+      ctx.fillText(tr ? tr.canvasOzone(limTxt) : `OZONE LAYER · ${limTxt} t/yr LIMIT`, labelX, labelY);
 
-    // Clear visual callout for the re-entry streaks in upper-right space.
-    const tagX = Math.min(cw - 28, cw * 0.88);
-    const tagY = ch * 0.27;
-    ctx.fillStyle = 'rgba(255, 217, 160, 0.85)';
-    ctx.fillText(tr ? tr.canvasDeadSats : 'DEAD SATELLITES BURNING UP', tagX, tagY);
-    ctx.strokeStyle = 'rgba(255, 217, 160, 0.42)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(tagX - 180, tagY - 4);
-    ctx.lineTo(tagX - 210, tagY + 14);
-    ctx.stroke();
+      // Clear visual callout for the re-entry streaks in upper-right space.
+      const tagX = Math.min(cw - 28, cw * 0.88);
+      const tagY = ch * 0.27;
+      ctx.fillStyle = 'rgba(255, 217, 160, 0.85)';
+      ctx.fillText(tr ? tr.canvasDeadSats : 'DEAD SATELLITES BURNING UP', tagX, tagY);
+      ctx.strokeStyle = 'rgba(255, 217, 160, 0.42)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(tagX - 180, tagY - 4);
+      ctx.lineTo(tagX - 210, tagY + 14);
+      ctx.stroke();
+    }
     ctx.restore();
 
     // 3. Curved re-entry trajectories with plasma shock head + fragmentation sparks!
@@ -331,8 +334,8 @@ class BurnupScene {
     ctx.arc(cx, cy, earthR, 0, Math.PI * 2);
     ctx.clip();
 
-    ctx.fillStyle = '#03060e';
-    ctx.fillRect(0, ch * 0.68, cw, ch * 0.34);
+    ctx.fillStyle = '#030816';
+    ctx.fillRect(0, cy - earthR, cw, ch - (cy - earthR));
 
     const horizonTop = cy - earthR;
     const bandH = ch - horizonTop + 40;
@@ -341,25 +344,25 @@ class BurnupScene {
 
     if (this.dayTex) {
       ctx.save();
-      ctx.globalAlpha = 0.14;
-      ctx.drawImage(this.dayTex, driftX, horizonTop - bandH * 0.35, mapW, mapW * 0.5);
-      ctx.drawImage(this.dayTex, driftX + mapW, horizonTop - bandH * 0.35, mapW, mapW * 0.5);
+      ctx.globalAlpha = narrow ? 0.26 : 0.16;
+      ctx.drawImage(this.dayTex, driftX, horizonTop - bandH * 0.25, mapW, mapW * 0.5);
+      ctx.drawImage(this.dayTex, driftX + mapW, horizonTop - bandH * 0.25, mapW, mapW * 0.5);
       ctx.restore();
     }
     if (this.nightTex) {
       ctx.save();
-      ctx.globalAlpha = 0.82;
+      ctx.globalAlpha = narrow ? 0.95 : 0.85;
       ctx.globalCompositeOperation = 'screen';
-      ctx.drawImage(this.nightTex, driftX, horizonTop - bandH * 0.35, mapW, mapW * 0.5);
-      ctx.drawImage(this.nightTex, driftX + mapW, horizonTop - bandH * 0.35, mapW, mapW * 0.5);
+      ctx.drawImage(this.nightTex, driftX, horizonTop - bandH * 0.25, mapW, mapW * 0.5);
+      ctx.drawImage(this.nightTex, driftX + mapW, horizonTop - bandH * 0.25, mapW, mapW * 0.5);
       ctx.restore();
     }
 
     // Smooth dark fade into the bottom UI dash so numbers stay razor-sharp.
     const footShade = ctx.createLinearGradient(0, horizonTop, 0, ch);
-    footShade.addColorStop(0, 'rgba(3, 6, 14, 0.12)');
-    footShade.addColorStop(0.45, 'rgba(3, 5, 11, 0.72)');
-    footShade.addColorStop(1, 'rgba(0, 0, 0, 0.96)');
+    footShade.addColorStop(0, 'rgba(3, 6, 14, 0.04)');
+    footShade.addColorStop(narrow ? 0.34 : 0.45, 'rgba(3, 5, 11, 0.52)');
+    footShade.addColorStop(1, 'rgba(0, 0, 0, 0.95)');
     ctx.fillStyle = footShade;
     ctx.fillRect(0, horizonTop, cw, ch - horizonTop);
     ctx.restore();
@@ -472,10 +475,11 @@ class L1Scene {
       ctx.fillRect(sx, sy, i % 6 === 0 ? 1.3 : 0.7, i % 6 === 0 ? 1.3 : 0.7);
     }
 
-    const midY = ch * 0.60;
-    const earthX = cw * (cw < 720 ? 0.18 : 0.19);
-    const l1X = cw * (cw < 720 ? 0.84 : 0.82);
-    const earthR = Math.min(cw, ch) * 0.105;
+    const narrowL1 = cw < 760;
+    const midY = ch * (narrowL1 ? 0.50 : 0.60);
+    const earthX = cw * (narrowL1 ? 0.20 : 0.19);
+    const l1X = cw * (narrowL1 ? 0.83 : 0.82);
+    const earthR = Math.min(cw, ch) * (narrowL1 ? 0.12 : 0.105);
 
     // Subtle warm Sun glow far off to the right edge (Sun lies beyond L1).
     const sunGrad = ctx.createRadialGradient(cw * 1.06, midY, 0, cw * 1.06, midY, cw * 0.34);
@@ -527,10 +531,12 @@ class L1Scene {
     // Crisp callout linking the orange transfer arcs directly to the 4.67x giant figure.
     const tr = typeof I18N !== 'undefined' ? I18N.t() : null;
     const loc = tr ? tr.locale : 'en-US';
-    ctx.font = '600 11.5px "Space Grotesk", system-ui, sans-serif';
-    ctx.fillStyle = 'rgba(255, 180, 120, 0.86)';
-    ctx.textAlign = 'center';
-    ctx.fillText(tr ? tr.canvasTankers(this.factor.toFixed(2)) : `${this.factor.toFixed(2)}× TANKER FLIGHTS`, (earthX + l1X) * 0.5, midY - arcSpan * 0.56 - 10);
+    if (!narrowL1) {
+      ctx.font = '600 11.5px "IBM Plex Mono", monospace';
+      ctx.fillStyle = 'rgba(255, 180, 120, 0.88)';
+      ctx.textAlign = 'center';
+      ctx.fillText(tr ? tr.canvasTankers(this.factor.toFixed(2)) : `${this.factor.toFixed(2)}× TANKER FLIGHTS`, (earthX + l1X) * 0.5, midY - arcSpan * 0.56 - 10);
+    }
     ctx.restore();
 
     // 3. Direct laser link line + REAL-TIME 10.0 s round-trip light pulse (ambient or interactive prompt!).
@@ -600,14 +606,15 @@ class L1Scene {
     ctx.fill();
 
     // Distance & live pulse caption (with dark halo so orbital dots never wash it out).
-    ctx.font = '500 12.5px "IBM Plex Mono", monospace';
+    const shownCaption = narrowL1 && !activePing ? '1.5M km · 10.0 s' : caption;
+    ctx.font = '500 12px "IBM Plex Mono", monospace';
     ctx.textAlign = 'center';
     ctx.strokeStyle = 'rgba(0, 0, 0, 0.92)';
     ctx.lineWidth = 5;
     ctx.lineJoin = 'round';
-    ctx.strokeText(caption, (earthX + l1X) * 0.5, midY - 16);
-    ctx.fillStyle = activePing ? 'rgba(255, 232, 185, 0.96)' : 'rgba(215, 232, 250, 0.92)';
-    ctx.fillText(caption, (earthX + l1X) * 0.5, midY - 16);
+    ctx.strokeText(shownCaption, (earthX + l1X) * 0.5, midY - 14);
+    ctx.fillStyle = activePing ? 'rgba(255, 232, 185, 0.96)' : 'rgba(220, 236, 255, 0.94)';
+    ctx.fillText(shownCaption, (earthX + l1X) * 0.5, midY - 14);
     ctx.restore();
 
     // 4. Photographic Earth (left): real NASA day/night/cloud maps + atmospheric limb + LEO ring.
