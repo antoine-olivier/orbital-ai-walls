@@ -98,7 +98,7 @@ const I18N_DICT = {
         ref: 'Stratospheric Al₂O₃ budget (10,000 t/yr assumed) · complete oxidation',
         title: 'Re-entry aluminum oxidizes into stratospheric alumina',
         eq: 'Al₂O₃ / yr = (M_fleet × r / 20 yr) × f_Al × 1.8895  ≤  10,000 t/yr   (r = 4 base, 1.6 ORU)',
-        desc: 'Radiation-aged satellites are replaced every 5 years (r = 4 over 20 yr; r = 1.6 with modular ORU) and assumed to oxidize completely on re-entry. Switching to carbon-fiber frames (CFRP) or ORU raises LEO from 2.1 GW to 10.7 GW.',
+        desc: 'Radiation-aged satellites are replaced every 5 years (r = 4 over 20 yr; r = 1.6 with modular ORU) and assumed to oxidize completely on re-entry. Combining carbon-fiber frames (CFRP) and modular ORU raises LEO from 2.1 GW to 10.7 GW.',
       },
       {
         ref: 'Tsiolkovsky rocket equation · 4.77× factor',
@@ -121,7 +121,7 @@ const I18N_DICT = {
       {
         ref: 'Vera C. Rubin V = 7 · 840 m² facet at 30°/6° · 2.56 km²/GW radiators',
         title: 'Vacuum heat adds mass; area-scaled dark visors still lose 45.5%',
-        eq: 'A_rad = 2.557 km²/GW (+0.28 kg/kW) · 30°/6° (840 m²): bare 57.7%, visor 45.5%, mirror 0.0% (1.4% @ 45°/6°)',
+        eq: 'A_rad = 2.557 km²/GW (6.39 kg/kW in Opt.; +0.142 kg/kW on lit. models) · 30°/6° (840 m²): bare 57.7%, visor 45.5%, mirror 0.0% (1.4% @ 45°/6°)',
         desc: 'Radiating heat in vacuum is modeled as a real mass penalty (5 kg/m²), never a binary veto. On an 840 m² facet at 30°/6°, bare panels lose 57.7% power and area-scaled dark visors still lose 45.5% (exceeding the 30% budget). Directional mirror film reaches 0.0% (1.4% at 45°/6°) but carries off-axis specular glint caveats.',
       },
     ],
@@ -148,7 +148,7 @@ const I18N_DICT = {
       glareMirror: 'Directional mirror film',
       lost: (p) => `${p} lost`,
       radArea: 'Vacuum radiator area: 2.56 km²/GW',
-      radNote: 'Adds +0.28 kg/kW mass: never a binary veto',
+      radNote: 'Built into 22.9 kg/kW (+0.142 kg/kW on lit. models): never a binary veto',
     },
 
     // Section 4B: Stress-test & Sensitivity
@@ -403,7 +403,7 @@ const I18N_DICT = {
       {
         ref: 'Vera C. Rubin V = 7 · facette 840 m² à 30°/6° · radiateurs 2,56 km²/GW',
         title: 'La chaleur alourdit ; une visière noire mise à l’échelle perd encore 45,5 %',
-        eq: 'A_rad = 2,557 km²/GW (+0,28 kg/kW) · 30°/6° (840 m²) : nu 57,7 %, visière 45,5 %, miroir 0,0 % (1,4 % à 45°/6°)',
+        eq: 'A_rad = 2,557 km²/GW (6,39 kg/kW en Opt. ; +0,142 kg/kW autres modèles) · 30°/6° (840 m²) : nu 57,7 %, visière 45,5 %, miroir 0,0 % (1,4 % à 45°/6°)',
         desc: 'Dissiper la chaleur dans le vide ajoute une vraie masse (5 kg/m²), jamais un veto binaire. Sur une facette de 840 m² à 30°/6°, un panneau nu perd 57,7 % et une visière noire mise à l’échelle perd encore 45,5 % (> budget de 30 %). Le film miroir directionnel tombe à 0,0 % (1,4 % à 45°/6°) avec risque de reflets spéculaires hors axe.',
       },
     ],
@@ -430,7 +430,7 @@ const I18N_DICT = {
       glareMirror: 'Film miroir directionnel',
       lost: (p) => `${p} perdus`,
       radArea: 'Surface radiateur vide : 2,56 km²/GW',
-      radNote: 'Ajoute +0,28 kg/kW: jamais un veto binaire',
+      radNote: 'Inclus dans 22,9 kg/kW (+0,142 kg/kW autres modèles) : jamais un veto binaire',
     },
 
     // Section 4B: Stress-test & Sensitivity
@@ -681,7 +681,7 @@ const I18N_DICT = {
       {
         ref: 'Vera C. Rubin V = 7 · faceta 840 m² a 30°/6° · radiadores 2,56 km²/GW',
         title: 'El calor añade masa; un visor oscuro escalado aún pierde 45,5%',
-        eq: 'A_rad = 2,557 km²/GW (+0,28 kg/kW) · 30°/6° (840 m²): desnudo 57,7%, visor 45,5%, espejo 0,0% (1,4% a 45°/6°)',
+        eq: 'A_rad = 2,557 km²/GW (6,39 kg/kW en Opt.; +0,142 kg/kW otros modelos) · 30°/6° (840 m²): desnudo 57,7%, visor 45,5%, espejo 0,0% (1,4% a 45°/6°)',
         desc: 'Radiar calor en vacío suma masa real (5 kg/m²), nunca un veto binario. En una faceta de 840 m² a 30°/6°, un panel desnudo pierde 57,7% y un visor oscuro escalado por área aún pierde 45,5% (supera el presupuesto del 30%). La película espejo direccional baja a 0,0% (1,4% a 45°/6°) con salvedades por destellos especulares fuera de eje.',
       },
     ],
@@ -708,7 +708,7 @@ const I18N_DICT = {
       glareMirror: 'Película espejo direccional',
       lost: (p) => `${p} perdido`,
       radArea: 'Área radiador en vacío: 2,56 km²/GW',
-      radNote: 'Añade +0,28 kg/kW: nunca un veto binario',
+      radNote: 'Incluido en 22,9 kg/kW (+0,142 kg/kW otros modelos): nunca un veto binario',
     },
 
     stressEyebrow: 'Prueba de estrés interactiva',
@@ -956,7 +956,7 @@ const I18N_DICT = {
       {
         ref: '鲁宾天文台 V = 7 · 840 m² 帆板 30°/6° · 2.56 km²/GW 散热器',
         title: '真空散热增加质量；按面积缩放的深色遮光罩仍损耗 45.5%',
-        eq: 'A_rad = 2.557 km²/GW (+0.28 kg/kW) · 30°/6° (840 m²): 裸板 57.7%, 遮光罩 45.5%, 镜面 0.0% (45°/6° 时 1.4%)',
+        eq: 'A_rad = 2.557 km²/GW (6.39 kg/kW 计入乐观模型; +0.142 kg/kW 文献模型) · 30°/6° (840 m²): 裸板 57.7%, 遮光罩 45.5%, 镜面 0.0% (45°/6° 时 1.4%)',
         desc: '真空辐射散热作为真实质量惩罚（5 kg/m²）计入，从不作二元否决。在 840 m² 帆板、30°/6° 几何下，裸板损耗 57.7%，按面积缩放的深色遮光罩仍损耗 45.5%（超过 30% 预算）；定向镜面薄膜降至 0.0%（45°/6° 时 1.4%），但存在离轴镜面眩光风险。',
       },
     ],
@@ -983,7 +983,7 @@ const I18N_DICT = {
       glareMirror: '定向镜面薄膜',
       lost: (p) => `损耗 ${p}`,
       radArea: '真空散热面积：2.56 km²/GW',
-      radNote: '增加 +0.28 kg/kW 质量: 非二元否决',
+      radNote: '已计入 22.9 kg/kW 乐观预算（文献模型 +0.142 kg/kW）：非二元否决',
     },
 
     stressEyebrow: '交互式工程压力测试',

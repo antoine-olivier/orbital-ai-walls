@@ -10,7 +10,7 @@ Can gigawatt-scale AI datacenters run in Earth orbit? This repository ships a **
 
 ## Headline Results
 
-- **Baseline LEO ceiling (`2.14 GW`, aluminum frame, 5-year turnover, FCC `4,000 kg / 175 kW = 22.86 kg/kW` bottom-up dry mass):** Under complete oxidation and an assumed `10,000 t/yr` stratospheric alumina budget, re-entry alumina binds before baseline launch capacity (`7.89 GW`).
+- **Baseline LEO ceiling (`2.14 GW`, aluminum frame, 5-year turnover, `4,000 kg / 175 kW = 22.86 kg/kW` bottom-up dry-mass benchmark):** Under complete oxidation and an assumed `10,000 t/yr` stratospheric alumina budget, re-entry alumina binds before baseline launch capacity (`7.89 GW`).
 - **Best-case LEO ceiling (`10.7 GW`, `22.86 kg/kW` + CFRP structure + modular ORU servicing):** Combining `27%` Al carbon-fiber frames and `2.5x` modular replacement lifts the alumina ceiling to `10.7 GW` vs `19.7 GW` launch capacity (`7.18 GW` under Turyshev et al. 2026 low `34 kg/kW`, `6.10 GW` under ASCEND secondary `40–115 kg/kW`, `4.14 GW` under Turyshev et al. 2026 high `59 kg/kW`). Cooperative slots reduce the internal collision index but do not move any wall. Note: if net alumina oxidation yield drops below `54.3%`, launch cadence binds before alumina.
 - **100 GW & 175 GW:** **`0 / 28`** orbital architectures pass across all four mass models (already failing launch logistics at `100 GW`).
 - **Sun–Earth L1 (`4.77×` tanker multiplier):** Escaping satellite re-entry via L1 requires `3.77` LEO refueling tankers per `100 t` payload ship (`Δv = 3.5 km/s`, `Isp = 380 s`, `10%` boil-off margin), cutting L1 launch capacity to `4.14 GW` with modular ORU servicing (`1.65 GW` without ORU; `2.78 GW` / `1.11 GW` at `34 kg/kW`), imposing `9.98 s` pure light-speed RTT, and giving a `111.6 Gbit/s` **single-terminal** optical downlink baseline (ideal `1/r²` scaling from NASA Psyche DSOC; higher aggregate throughput requires parallel terminals).
@@ -62,7 +62,7 @@ Offline checks cover the shipped fleet/optical WASM engine, Rust unit tests, and
 
 ## Archived V1/V1.5 Modules
 
-For transparency, `crates/starmind-mpc/src/` retains earlier exploratory modules (`saa_diloco_cluster.rs`, `ai1_leakage_cbf.rs`, `orbit_dual.rs`) covered by the 56 Rust tests. They are exploratory simulation archives, not flight hardware claims.
+For transparency, `crates/starmind-mpc/src/` retains earlier exploratory modules (`saa_diloco_cluster.rs`, `ai1_leakage_cbf.rs`, `orbit_dual.rs`) covered by the 57 Rust tests. They are exploratory simulation archives, not flight hardware claims.
 
 ## Licensing & Credits
 

@@ -195,13 +195,15 @@ Because spacecraft specific mass (kg per kW of useful IT power) is the
 dominant unknown before flight hardware exists, we evaluate four literature
 and bottom-up models spanning nearly an order of magnitude:
 \begin{itemize}[leftmargin=1.4em,itemsep=2pt]
-  \item \textbf{Optimistic (22.86\,kg/kW bottom-up = exact FCC 4,000\,kg /
-  175\,kW):} anchored to public 175\,kW-class filing
-  envelopes~\cite{fcc2026} (4,000\,kg dry mass envelope and 72 accelerator
-  equivalents per 175\,kW, matching Theorem~\ref{thm:jpl}). Rather than
-  adding an external radiator surcharge, this budget already includes the
-  full LEO double-sided 350\,K radiator via an explicit bottom-up subsystem
-  breakdown:
+  \item \textbf{Optimistic (22.86\,kg/kW bottom-up = 4,000\,kg /
+  175\,kW reference envelope):} a parametric dry-mass benchmark combining a
+  4,000\,kg spacecraft dry-mass class (as used in the mass-ceiling check of
+  Theorem~\ref{thm:jpl}) with an assumed 175\,kW average useful IT power and
+  72 accelerator equivalents (the FCC Public Notice~\cite{fcc2026} identifies
+  the orbital-compute docket itself rather than publishing a dry-mass or
+  power breakdown). Rather than adding an external radiator surcharge, this
+  budget already includes the full LEO double-sided 350\,K radiator via an
+  explicit bottom-up subsystem breakdown:
   \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
     \item \emph{Solar arrays:} 4.80\,kg/kW (4.8\,m$^2$/kW at 1.0\,kg/m$^2$);
     \item \emph{Double-sided deployed 350\,K radiator:} 6.39\,kg/kW
@@ -1140,7 +1142,7 @@ Stefan--Boltzmann $\sigma$ & $5.670374 \times 10^{-8}$\,W\,m$^{-2}$\,K$^{-4}$ & 
 Radiator fin efficiency $\eta_{\mathrm{fin}}$ & 0.85 & Turyshev et al.\ 2026~\cite{jpl2026} \\
 Bare radiator area (LEO / L1) & 2.557 / 1.771\,km$^2$/GW & Eq.~\eqref{eq:rad} at 350\,K (L1 clamped to 2.50) \\
 Radiator areal mass & 5.0\,kg/m$^2$ panel & Included in Opt.; +0.142\,kg/kW on lit.\ models \\
-Optimistic bottom-up mass & 22.86\,kg/kW & 4,000\,kg / 175\,kW FCC envelope~\cite{fcc2026} \\
+Optimistic bottom-up mass & 22.86\,kg/kW & Assumed 4,000\,kg / 175\,kW dry-mass benchmark \\
 LEO environmental load $q_{\mathrm{env}}$ & 150--200\,W/m$^2$ & Earth IR + albedo \\
 Silicon leakage slope $s_{\mathrm{leak}}$ & 0.42--0.51\%/K & Above 320\,K~\cite{leakage2026} \\
 Stratospheric $\mathrm{Al_2O_3}$ cap & $\ge 10{,}000$\,t/yr (10\,Gg/yr) & Assumed budget, Maloney et al.~\cite{maloney2025} \\
