@@ -1,0 +1,39 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[human]{math-paper-v6}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Physical Limits of Gigawatt-Scale Orbital AI Compute:\\
+Mass, Stratospheric Alumina, Deep-Space Tankers, and Formal Bounds}
+\author{Antoine Olivier\\
+\small Independent Researcher, France \quad $\cdot$ \quad ORCID: 0009-0009-9710-3682\\
+\small \texttt{antoineolivier@keplercircle.org}}
+\date{December 29, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{humanfrontmatter}
+\textbf{Reader orientation (unnumbered).} This study evaluates whether
+gigawatt-scale orbital AI data centers (1 to 175\,GW of useful IT power) can
+satisfy simultaneous launch-cadence, stratospheric alumina, vacuum radiator,
+astronomical glare, and deep-space link constraints. Across 28 discrete fleet
+architectures and four independent spacecraft mass models, low Earth orbit
+hits a hard ceiling at 18.0\,GW even under optimistic 13.3\,kg/kW specific
+mass with carbon-fiber structures, modular servicing, and cooperative slots
+(Section~\ref{sec:alumina}). Escaping reentry to Sun--Earth L1 invokes a
+4.77$\times$ Tsiolkovsky tanker multiplier that caps L1 at 7.11\,GW
+(Section~\ref{sec:l1}). Every numerical figure is reproduced offline by a
+105\,KB zero-import Rust/WebAssembly engine and seven standalone Lean~4
+arithmetic bounds (Sections~\ref{sec:formal}--\ref{sec:repro}), alongside an
+open negative result retiring our own 4-bit memory defense after 131,072
+fault-injection trials (Section~\ref{sec:negative}).
+\end{humanfrontmatter}
+
+\input{body}
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

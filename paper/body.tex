@@ -1,0 +1,372 @@
+\begin{abstract}
+Proposals for gigawatt-scale orbital artificial intelligence data centers
+promise abundant solar power and freedom from terrestrial grid bottlenecks.
+We evaluate the physical feasibility of 1 to 175\,GW of useful orbital IT
+power across 28 discrete fleet architectures spanning four orbital regimes
+(dawn--dusk sun-synchronous orbit, dual-layer LEO, 30$^\circ$ inclined LEO,
+and Sun--Earth L1) and four spacecraft specific-mass models ranging from
+13.3\,kg/kW (optimistic) to 115\,kg/kW (EU ASCEND). Rather than treating
+vacuum heat rejection as a binary veto, our solver sizes bare 350\,K
+radiators at 0.85 fin efficiency (up to 2.557\,km$^2$/GW) and charges the
+excess area at JPL's 5\,kg/m$^2$ areal mass (+0.284\,kg/kW). Under full
+mitigation (25\% carbon-fiber structure, modular orbital replacement units,
+and cooperative slots), stratospheric alumina ($\mathrm{Al_2O_3}$) reentry
+binds at 18.0\,GW in LEO (54\% of the 33.2\,GW launch cadence ceiling);
+without those breakthroughs, the LEO ceiling drops to 3.6\,GW. Escaping
+reentry to Sun--Earth L1 requires a 4.77$\times$ Tsiolkovsky tanker
+multiplier (3.77 refueling flights per payload ship), capping L1 at
+7.11\,GW while imposing a 9.98\,s round-trip light delay and a 111.6\,Gbit/s
+single-terminal optical downlink extrapolated from NASA Psyche DSOC.
+Twilight optical glare ($V > 7$ for Vera C. Rubin) costs 57.7\% net power
+on bare solar arrays but drops to 1.04\% with a dark visor. Seven
+standalone integer arithmetic bounds are machine-checked in Lean~4.33.0
+with zero external dependencies, and we openly report a negative result
+retiring our own 4-bit memory radiation defense after 131,072 fault-injection
+trials proved it unnecessary under true per-tensor FP32 scales. All results
+reproduce offline from a 105\,KB zero-import Rust/WebAssembly binary and an
+interactive explorer at \url{https://orbital-ai-walls.pages.dev}.
+\end{abstract}
+
+\noindent\textit{Independence statement.} This work is independent research
+by the author and is not affiliated with SpaceX, xAI, or NVIDIA. No flight
+hardware measurements exist for orbital AI data centers; all limits reported
+here are parametric consequences of stated physical models.
+
+% =========================================================================
+\section{Introduction and Scope}
+\label{sec:intro}
+
+Public engineering proposals for orbital AI compute fleets envision
+deploying tens to hundreds of gigawatts of solar-powered accelerators in
+low Earth orbit (LEO) or deep space, using heavy-lift reusable launch
+vehicles to bypass terrestrial power-grid interconnection queues. Evaluating
+such proposals requires coupling five physical subsystems simultaneously:
+spacecraft specific mass, vacuum thermal rejection, launch cadence and
+in-orbit propellant logistics, stratospheric reentry chemistry, and optical
+interference with ground-based astronomy.
+
+Previous studies typically examine one subsystem in isolation. Our
+contribution is a unified, deterministic, zero-dependency Rust/WebAssembly
+solver (\texttt{starmind-mpc} / \texttt{starmind-wasm}) that evaluates 28
+discrete orbital architectures against all five screens simultaneously,
+paired with seven standalone Lean~4 formal arithmetic bounds and an open
+falsification report on radiation-hardened low-precision weights.
+
+\paragraph{Explicit scope boundaries.}
+Three modeling boundaries govern every claim in this paper:
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item \emph{Ground anchor is unscreened.} A terrestrial baseline counts
+  grid GW only (omitting land, cooling water, carbon, and interconnection
+  delays) and is excluded from all orbital survivor counts.
+  \item \emph{Thresholds are parametric.} The 10\,Gg/yr (10,000\,t/yr)
+  stratospheric alumina benchmark~\cite{maloney2025} and the 7,300-launch
+  20-year cadence ceiling are screening references without regulatory force;
+  changing any constant shifts the ceiling deterministically.
+  \item \emph{Lean~4 bounds are standalone.} The seven machine-checked
+  theorems in \texttt{formal/StarmindBounds.lean} prove arithmetic
+  inequalities under their stated hypotheses and are not formally extracted
+  to the Rust or WebAssembly binaries.
+\end{enumerate}
+
+% =========================================================================
+\section{Fleet Catalogue and Mass Models}
+\label{sec:catalogue}
+
+Holding useful IT power $P_{\mathrm{IT}} \in [1, 175]$\,GW fixed, the fleet
+solver evaluates seven nominal unit sizes: 100, 175, 250, 800, 1,000,
+10,000, and 10,400\,kW. For each unit size $p_u$, the object count is
+$N = \lceil P_{\mathrm{IT}} / p_u \rceil$ and each spacecraft carries exact
+power $P_{\mathrm{IT}} / N$. Four orbital regimes yield 28 discrete designs:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Dawn--dusk SSO (550\,km):} rides the terminator, modeled as
+  continuously sunlit.
+  \item \textbf{Dual-layer LEO:} same mass as dawn--dusk SSO, with
+  $-37.65\%$ deployment cost factor and $+0.154$\,s latency~\cite{duallayer2026}.
+  \item \textbf{30$^\circ$ inclined LEO:} experiences 35\% eclipse per
+  orbit, requiring a $1/0.65 \approx 1.538\times$ solar array factor and a
+  $+6$\,kg/kW battery and photovoltaic mass penalty.
+  \item \textbf{Sun--Earth L1 (0.01\,AU):} zero Earth reentry and zero
+  astronomical trail, at the cost of deep-space refueling tankers, light
+  latency, and inverse-square optical link limits.
+\end{itemize}
+
+Because no orbital AI data center has flown, we test four specific-mass
+models spanning an order of magnitude:
+(i)~\textbf{Optimistic} (13.3\,kg/kW base, derived from 175\,kW-class
+filing envelopes);
+(ii)~\textbf{NASA JPL low} (34\,kg/kW) and (iii)~\textbf{NASA JPL high}
+(59\,kg/kW)~\cite{jpl2026}; and
+(iv)~\textbf{EU ASCEND} (linearly interpolated from 40\,kg/kW at 0.8\,MW to
+115\,kg/kW at 10.4\,MW from secondary summary tables~\cite{ascend2024}).
+
+\begin{table}[htbp]
+\centering
+\caption{Feasible orbital designs (out of 28) and Pareto-front counts
+(including the unscreened ground anchor) under full reference mitigations
+(25\% CFRP, modular ORU servicing, cooperative slots, $\Gamma = 0$).}
+\label{tab:pareto}
+\small
+\begin{tabular}{@{}rcccc@{}}
+\toprule
+\textbf{IT Power} & \textbf{Optimistic} & \textbf{JPL 34} & \textbf{JPL 59} & \textbf{ASCEND} \\
+(GW) & (pass / front) & (pass / front) & (pass / front) & (pass / front) \\
+\midrule
+1 & 20 / 16 & 20 / 16 & 20 / 16 & 18 / 14 \\
+10 & 10 / 7 & 1 / 1 & 1 / 1 & 1 / 1 \\
+100 & 1 / 1 & 1 / 1 & 1 / 1 & 1 / 1 \\
+175 & 1 / 1 & 1 / 1 & 1 / 1 & 1 / 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:pareto} summarizes the exact Pareto sweep across 13
+unweighted objectives (grid demand, object count, 20-year launches,
+cost-weighted initial mass, alumina flux, radiator area, optical area,
+internal and background collision indices, fragments above 10\,cm,
+single-unit service loss, latency, and $\Delta v$). At 10\,GW, only the
+Optimistic mass model retains orbital survivors (9 of 28 orbital designs
+pass; 6 orbital plus ground form the 7-design front). At 100\,GW and
+175\,GW, zero orbital designs survive under any of the four mass models.
+
+% =========================================================================
+\section{Vacuum Thermodynamics: Mass Penalty, Not a Veto}
+\label{sec:thermal}
+
+Rejecting waste heat in vacuum requires radiative area governed by the
+Stefan--Boltzmann law. Including fin and view efficiency $\eta_{\mathrm{fin}}
+= 0.85$, emissivity $\varepsilon \in [0.90, 0.92]$, LEO Earth infrared plus
+albedo environmental loading $q_{\mathrm{env}} \in [150, 200]$\,W/m$^2$,
+and linear leakage-power sensitivity ($0.42$--$0.51\%/\mathrm{K}$ above
+320\,K~\cite{leakage2026}), the bare double-sided emitting area at 350\,K is
+\begin{equation}
+\label{eq:rad}
+A_{\mathrm{rad}} =
+\frac{P_{\mathrm{IT}}\bigl[1 + s_{\mathrm{leak}}(350 - 320)\bigr]}
+     {\eta_{\mathrm{fin}}\,\varepsilon\sigma(350^4 - 2.725^4) - q_{\mathrm{env}}},
+\end{equation}
+where $\sigma = 5.670374 \times 10^{-8}$\,W\,m$^{-2}$\,K$^{-4}$. Evaluating
+Equation~\eqref{eq:rad} yields $2.185$--$2.557$\,km$^2$/GW in LEO, slightly
+above JPL's 2.50\,km$^2$/GW baseline allowance, and 1.771\,km$^2$/GW at L1
+(where $q_{\mathrm{env}} = 0$).
+
+Instead of imposing an artificial binary thermal cutoff, our solver sizes
+the radiator up to 2.557\,km$^2$/GW and charges the incremental area at
+JPL's 5\,kg/m$^2$ radiator areal mass, adding $+0.284$\,kg/kW to LEO
+spacecraft mass (bringing the Optimistic LEO effective mass from 13.30 to
+13.58\,kg/kW). Heat rejection makes orbital fleets heavier; it never
+independently vetoes a design.
+
+Proposals to shrink radiators using active heat pumps lifting waste heat
+from $T_c = 350$\,K to $T_h = 450$\,K face the Carnot second-law floor:
+additional compressor electrical work strictly increases total rejected
+heat $Q_h = Q_c\bigl[1 + (T_h - T_c)/(\eta_{\mathrm{II}} T_c)\bigr]$, so
+the true radiator area ratio is at least $(T_c/T_h)^3 = 0.471$ at ideal
+$\eta_{\mathrm{II}} = 1$ (and $0.665$ at $\eta_{\mathrm{II}} = 0.35$),
+rather than the naive $(T_c/T_h)^4 = 0.366$.
+
+% =========================================================================
+\section{Stratospheric Alumina and Launch Cadence in LEO}
+\label{sec:alumina}
+
+Radiation-aged orbital compute fleets turn over on a nominal 5-year cycle,
+yielding a 20-year cumulative launch mass equal to $4\times$ initial fleet
+mass. Modular orbital replacement units (ORU) divide replacement mass by
+$2.5\times$ (matching separate structural 20-year and compute 5-year
+lifetimes, $10.31/20 + 2.69/5 = 1.0535$ vs.\ $13/5 = 2.6$\,kg/kW/yr).
+Spacecraft structural aluminum accounts for 54\% of dry mass in baseline
+aluminum frames or 27\% with 25\% carbon-fiber reinforced polymer
+(CFRP)~\cite{materials2025}, oxidizing upon atmospheric reentry with
+stoichiometric ratio $M(\mathrm{Al_2O_3}) / (2 M(\mathrm{Al})) = 1.8895$:
+\begin{equation}
+\label{eq:alumina}
+\dot{M}_{\mathrm{Al_2O_3}}
+= \dot{M}_{\mathrm{reentry}} \cdot f_{\mathrm{Al}} \cdot 1.8895
+\le 10{,}000\;\mathrm{t/yr}.
+\end{equation}
+The 10,000\,t/yr (10\,Gg/yr) screening cap follows Maloney et
+al.~\cite{maloney2025}, alongside Ferreira et al.'s ozone-depletion
+analysis~\cite{ferreira2024}. Launch cadence is screened against both the
+Michigan 1-launch/day throughput scaling ($34.7 \times 13 / m_{\mathrm{eff}}$\,GW,
+giving 33.2\,GW at 13.58\,kg/kW) and a 7,300-launch 20-year cap at
+100\,t/launch.
+
+\begin{table}[htbp]
+\centering
+\caption{Live WASM LEO orbital ceiling (GW) as a function of engineering
+mitigations across all four spacecraft mass models.}
+\label{tab:sensitivity}
+\small
+\begin{tabular}{@{}l@{\hspace{8pt}}r@{\hspace{8pt}}r@{\hspace{8pt}}r@{\hspace{8pt}}r@{}}
+\toprule
+\textbf{Mitigation Preset} & \textbf{Opt.} & \textbf{JPL 34} & \textbf{JPL 59} & \textbf{ASCEND} \\
+\midrule
+Baseline (Al frame, 5-yr burnup) & 3.61 & 1.43 & 1.00 & 1.22 \\
++ Carbon-fiber structure (CFRP) & 7.21 & 2.86 & 1.65 & 2.43 \\
++ Modular servicing (ORU) & 9.02 & 3.57 & 2.07 & 3.04 \\
++ All combined (CFRP + ORU + slots) & 18.04 & 7.15 & 4.13 & 6.08 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:sensitivity} reveals the central result of the study: the
+18.0\,GW Optimistic ceiling \emph{already assumes} carbon-fiber structures,
+modular orbital servicing, and cooperative orbital slots working together.
+Without those three breakthroughs, the Optimistic LEO ceiling falls $5\times$
+to 3.61\,GW. Even with all mitigations active, stratospheric alumina binds
+at 18.0\,GW, well below the 33.2\,GW launch cadence limit.
+
+% =========================================================================
+\section{The Sun--Earth L1 Escape Trap}
+\label{sec:l1}
+
+Moving the constellation to Sun--Earth L1 (0.01\,AU, 1.5 million km from
+Earth) eliminates atmospheric reentry alumina and terrestrial sky trails,
+but triggers three severe deep-space penalties:
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Tsiolkovsky tanker multiplier ($4.77\times$).} Reaching L1
+  from LEO requires $\Delta v = 3{,}500$\,m/s. At $I_{\mathrm{sp}} = 380$\,s
+  ($g_0 = 9.80665$\,m/s$^2$), the mass ratio is
+  $\exp(\Delta v / (I_{\mathrm{sp}} g_0)) = 2.558$. Delivering 100\,t of
+  payload with a 120\,t dry upper stage requires $342.7$\,t of propellant;
+  including 10\% boil-off margin at 100\,t per tanker demands
+  \begin{equation}
+  \label{eq:tankers}
+  N_{\mathrm{launches}} = 1 + \frac{342.7}{100}\times 1.10 = 4.77\times
+  \end{equation}
+  heavy launches per delivered payload ship. This cuts L1 launch capacity
+  to 7.11\,GW at 13.3\,kg/kW (and 2.78\,GW at 34\,kg/kW), closing all L1
+  designs below 10\,GW.
+  \item \textbf{Irreducible light-speed latency.} At 0.01\,AU, round-trip
+  light propagation imposes $9.980$\,s of pure physical latency before a
+  single token returns, versus $< 0.1$\,s over terrestrial fiber.
+  \item \textbf{Inverse-square optical downlink.} Scaling NASA's December
+  2023 Psyche DSOC flight demonstration (267\,Mbit/s at
+  0.2044\,AU~\cite{dsoc2023}) by $1/r^2$ to 0.01\,AU gives a geometric
+  single-terminal ceiling of
+  $267 \times (0.2044 / 0.01)^2 = 111.55$\,Gbit/s, omitting pointing and
+  weather losses. For workloads with space-to-ground intensity $\Gamma$
+  (bits/J), a 1\,GW L1 fleet passes at $\Gamma = 111$\,bits/J and fails at
+  114\,bits/J.
+\end{enumerate}
+
+% =========================================================================
+\section{Optical Glare, Debris, and Twilight Pointing}
+\label{sec:optics}
+
+Ground-based wide-field surveys such as the Vera C. Rubin Observatory
+require satellites fainter than apparent magnitude $V = 7$ and impose
+strict LEO population ceilings below 100,000 objects~\cite{rubin2026}.
+Megastructure LEO units ($\ge 1$\,MW, angular span $\ge 67''$ at 550\,km)
+exceed the optical width screen regardless of count.
+
+Our twilight attitude solver (\texttt{brdf\_thermal\_control.rs}) evaluates
+an isotropic Ashikhmin--Shirley BRDF across 3,368 tilt/roll commands at
+550\,km (30$^\circ$ elevation, 6$^\circ$ solar depression, 24$^\circ$ phase,
+993\,km range) while conserving energy as solar tilt lowers harvested power
+by $(1 - \cos\theta)$. On bare solar arrays, tilting enough to reach
+$V > 7$ costs at least \textbf{57.74\%} net power loss. However, optical
+glare is an engineering problem rather than a fundamental law of physics:
+a diffuse dark visor (calibrated to VisorSat observations at $V = 6.84$ at
+1,000\,km~\cite{visorsat2021}) reaches $V > 7$ at \textbf{1.04\%} net power
+loss, and dielectric mirror films~\cite{mirrorfilm2024} can redirect
+specular glint off-observer at near-zero power loss.
+
+For orbital collisions, cooperative 2D lattice slotting~\cite{slots2020}
+with bounded perturbations ($2 d_{\mathrm{pert}} \le d_{\mathrm{const}} -
+d_{\mathrm{slot}}$~\cite{perturb2022}) zeroes internal pairwise collision
+risk, while background debris interception remains proportional to total
+cross-section $A_{\mathrm{coll}}$. Catastrophic breakup fragmentation
+follows the NASA Standard Breakup Model
+$N(>L_c) = 0.1 (m_t + m_i)^{0.75} L_c^{-1.71}$~\cite{breakup2025}; every
+multi-tonne orbital AI design is explicitly flagged as extrapolating beyond
+historical SOCIT calibration masses.
+
+% =========================================================================
+\section{Formal Lean~4 Bounds and Open Negative Result}
+\label{sec:formal}
+
+\subsection{Seven Machine-Checked Arithmetic Bounds}
+
+To guard core scaling inequalities against floating-point or framing drift,
+we formalized seven standalone integer theorems in Lean~4.33.0
+(\texttt{formal/StarmindBounds.lean}), using only Lean~4 \texttt{Init}
+(zero Mathlib, zero \texttt{sorry}, zero custom axioms):
+
+\begin{theorem}[Cauchy thin-plate area tension]
+\label{thm:cauchy}
+\leanref{cauchy\_tumbling\_\allowbreak area\_tension}{a882377}
+For any thin planar assembly with $a_{\mathrm{sol}} \le 1500$,
+$a_{\mathrm{rad}} \le 200$, and $a_{\mathrm{bus}} \le 21$\,m$^2$, the
+Cauchy isotropic average projected area $(a_{\mathrm{sol}} + a_{\mathrm{rad}}
++ a_{\mathrm{bus}})/2$ is at most 860.5\,m$^2$, which is strictly exceeded
+by more than 31\% by the 1,129\,m$^2$ filed tumbling area.
+\end{theorem}
+
+\begin{theorem}[Ballistic collapse, JPL mass floor, and Carnot bounds]
+\label{thm:thermo}
+\leanref{carnot\_350k\_to\_\allowbreak 450k\_bounds}{a882377}
+The companion theorems in \texttt{StarmindBounds.lean} establish:
+(i)~solar deployment failure collapses tumbling area to 78.1\,m$^2$
+($> 11.0\times$ under Cauchy, $> 14.45\times$ under 1,129\,m$^2$);
+(ii)~at JPL's 29.4\,kg/kW subsystem floor and 34\,kg/kW total floor, every
+unit $\ge 175$\,kW strictly exceeds 4,000\,kg; and
+(iii)~lifting waste heat from 350\,K to 450\,K strictly increases total
+rejected heat, requires $> 28.5\%$ extra compressor work, and keeps the
+true radiator area ratio $(350/450)^3 > 47\%$, refuting the naive
+$(350/450)^4 < 36.7\%$ estimate.
+\end{theorem}
+
+\begin{theorem}[Aggregation duality and 1\,GW vs.\ 100\,GW alumina]
+\label{thm:alumina}
+\leanref{alumina\_oru\_cfrp\_\allowbreak 1gw\_vs\_100gw}{a882377}
+Holding total area $A_{\mathrm{tot}} = N a$ and mass $M_{\mathrm{tot}} = N m$
+constant across $0 < N_{\mathrm{agg}} < N_{\mathrm{disp}}$, background
+interception area is strictly invariant, internal pairwise scaling drops,
+and single-unit fragmentation mass strictly rises. Even under best-case
+modular ORU (1.05\,kg/kW/yr) plus 25\% CFRP (27\% Al), 100\,GW strictly
+exceeds $5\times$ the 10,000\,t/yr alumina ceiling while 1\,GW remains
+strictly below 6\%.
+\end{theorem}
+
+\subsection{Open Negative Result: Retiring ScaleGuard-NVFP4}
+\label{sec:negative}
+
+Alongside orbital logistics, we investigated single-event upset (SEU)
+resilience of 4-bit AI weights under orbital radiation~\cite{suncatcher2025}.
+In an initial unnormalized software emulation (E2M1 weights with E4M3 block
+scales, omitting global per-tensor FP32 scales), single-bit flips in shared
+block scales caused severe silent data corruption (37--44\% in targeted
+probes), and a lightweight guard (\emph{ScaleGuard}) reduced severe errors
+to 0 in 1,500 trials.
+
+However, during hostile cross-model auditing, we restored the true NVIDIA
+Blackwell/Rubin NVFP4 specification: a global per-tensor FP32 scale factor
+normalizing the maximum E4M3 block scale to 448. Across \textbf{131,072}
+exhaustive single-bit fault-injection trials under true FP32 normalization,
+finite E4M3 single-bit flips structurally cannot exceed $1.25\times$ the
+maximum block scale (0.00\% catastrophic spikes vs.\ 37--44\% unnormalized).
+We therefore \textbf{openly retired ScaleGuard} as an NVFP4 radiation
+defense rather than publishing an artifact of an incomplete emulation.
+
+% =========================================================================
+\section{Reproducibility and Offline WASM Verification}
+\label{sec:repro}
+
+Every numerical result in this paper and its companion interactive web
+explorer (\url{https://orbital-ai-walls.pages.dev}) is computed offline by
+a single zero-import Rust/WebAssembly module (\texttt{web/starmind\_wasm.wasm},
+105,241 bytes, SHA-256
+\texttt{5DE7B5BC...866D1D2D...77C6}), backed by 56 passing Rust unit tests
+(zero warnings) and verified via \texttt{node verify-v2.mjs}. Source code,
+Lean~4 proofs, and reproduction scripts are MIT-licensed at
+\url{https://github.com/antoine-olivier/orbital-ai-walls}.
+
+\begin{aiusedeclaration}
+This study was built and audited using the author's multi-model adversarial
+research harness (Kerval), orchestrating Claude, Gemini, and GPT across
+eight hostile scientific reviews and counter-reviews. Every numerical claim,
+Rust test (56/56), WebAssembly parity check, Lean~4 theorem (7/7), and
+negative falsification experiment (131,072 bit-flips) was executed and
+verified locally by deterministic software tools under the author's direct
+supervision.
+\end{aiusedeclaration}

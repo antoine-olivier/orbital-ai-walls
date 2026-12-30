@@ -67,6 +67,9 @@ b { font-weight: 640; }
   position: relative; height: 100vh; height: 100svh; min-height: 620px; overflow: hidden; isolation: isolate;
   display: grid; grid-template-rows: auto 1fr auto; padding-inline: var(--pad);
 }
+.stage > .bar, .stage > .stage-title, .stage > .dash {
+  width: 100%; max-width: 1440px; margin-inline: auto;
+}
 .stage-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; display: block; }
 /* Shade behind the words only. */
 .stage::before {

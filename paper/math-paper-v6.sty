@@ -1,0 +1,215 @@
+% math-paper-v6.sty — Clean-slate dual-mode scientific paper kit (v6)
+% Architecture: Corpus sans condition -> 2 pilotes ([journal] par defaut pour arXiv, [human] marge large).
+% Pure pdflatex -no-shell-escape, B&W / e-ink readable, >= 9.0 pt body/margins/captions/tables, zero tufte-latex.cls.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{math-paper-v6}[2026/12/27 v6.0 Sealed-body dual-mode scientific paper style]
+
+% ---- Mode switch: journal is DEFAULT (arXiv passes neither -jobname nor \def) ----
+\newif\ifmp@human \mp@humanfalse
+\DeclareOption{journal}{\mp@humanfalse}
+\DeclareOption{human}{\mp@humantrue}
+\ProcessOptions\relax
+
+\ifdefined\PAPERMODE
+  \def\mp@hstr{human}%
+  \ifx\PAPERMODE\mp@hstr \mp@humantrue \fi
+\fi
+
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\ifmp@human
+  \RequirePackage{mathpazo}
+  \RequirePackage[scaled=0.90]{helvet}
+\else
+  \RequirePackage{lmodern}
+\fi
+\RequirePackage{microtype}
+\RequirePackage{amsmath,amssymb,amsthm}
+\RequirePackage{booktabs,tabularx,array}
+\RequirePackage{enumitem}
+\RequirePackage{marginnote}
+\RequirePackage{xcolor}
+\RequirePackage[hidelinks,unicode]{hyperref}
+
+% ---- Unified textwidth (~360pt, ~74 cpl at 11pt) eliminates equation-wrap drift ----
+\ifmp@human
+  \RequirePackage[
+    a4paper,
+    left=2.2cm,
+    textwidth=360pt,
+    marginparsep=0.8cm,
+    marginparwidth=4.6cm,
+    top=2.4cm,
+    bottom=2.5cm,
+    footskip=1.1cm
+  ]{geometry}
+  \setlength{\parindent}{0pt}
+  \setlength{\parskip}{5.5pt plus 1pt minus 1pt}
+  \raggedright
+  \renewcommand*{\marginfont}{\raggedright\fontsize{9}{10.8}\selectfont\color{muted}}
+\else
+  \RequirePackage[
+    a4paper,
+    textwidth=360pt,
+    hcentering,
+    top=2.5cm,
+    bottom=2.5cm,
+    footskip=1.1cm
+  ]{geometry}
+  \setlength{\parindent}{1.2em}
+  \setlength{\parskip}{2pt plus 1pt}
+\fi
+
+% ---- Muted B&W / e-ink grayscale palette ----
+\definecolor{ink}{gray}{0.10}
+\definecolor{muted}{gray}{0.38}
+\definecolor{hairline}{gray}{0.75}
+\definecolor{tint}{gray}{0.95}
+
+% ---- Single optional unnumbered frontmatter block (driver-called, no labels/counters) ----
+\ifmp@human
+  \newenvironment{humanfrontmatter}{%
+    \par\medskip\noindent
+    {\color{hairline}\hrule height 0.6pt}\smallskip
+    \begingroup\setlength{\parskip}{4pt}\noindent
+  }{%
+    \par\endgroup\smallskip{\color{hairline}\hrule height 0.6pt}\par\medskip
+  }
+\else
+  \newenvironment{humanfrontmatter}{\setbox0=\vbox\bgroup}{\egroup}
+\fi
+
+% ---- Notes: marginnote [human, 9pt] | footnote [journal] ----
+\ifmp@human
+  \newcommand{\mnote}[1]{\marginnote{\raggedright\fontsize{9}{10.8}\selectfont\color{muted}#1}}
+  \newcommand{\leanref}[2]{\marginnote{\raggedright\fontsize{9}{10.8}\selectfont\color{muted}\textbf{Lean:} \texttt{#1} (\texttt{#2})}}
+\else
+  \newcommand{\mnote}[1]{\footnote{#1}}
+  \newcommand{\leanref}[2]{\footnote{\textbf{Lean:} \texttt{#1} (commit \texttt{#2}).}}
+\fi
+
+% ---- Single B&W epistemic badge set (disjoint) ----
+\newcommand{\badge}[1]{{\fontsize{9}{10.5}\selectfont\textsc{[#1]}}}
+
+% ---- 5-argument \consttag: value | status | sensitivity | factorization | factor role ----
+% Accumulates rows in memory for automatic Annex A generation on pass 1 (zero drift).
+\newcommand{\mp@constrows}{}
+\newcommand{\mp@addconst}[5]{%
+  \g@addto@macro\mp@constrows{#1 & \badge{#2} & #3 & $#4$ & #5 \\}%
+}
+\newcommand{\consttag}[5]{%
+  \mnote{\textbf{#1} \badge{#2} (sens.: #3)\\\textit{Fact.:} $#4$ --- #5}%
+  \mp@addconst{#1}{#2}{#3}{#4}{#5}%
+}
+\newcommand{\printconsttable}{%
+  \ifx\mp@constrows\@empty
+    \textit{(Aucune constante enregistrée.)}%
+  \else
+    \begin{tabular}{@{}r l l l p{0.30\linewidth}@{}}
+      \toprule
+      \textbf{Valeur} & \textbf{Statut} & \textbf{Sens.} & \textbf{Fact.} & \textbf{Rôle} \\
+      \midrule
+      \mp@constrows
+      \bottomrule
+    \end{tabular}%
+  \fi
+}
+
+% ---- Optional sober reading primitives (P03 >= 9.0 pt) ----
+\newcommand{\echopill}[2]{%
+  \par\smallskip\noindent
+  \fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+    \fontsize{9}{10.8}\selectfont\textbf{Recall [#1].} #2}}%
+  \par\smallskip}
+
+\newcommand{\seamcard}[3]{%
+  \par\medskip\noindent
+  \fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+    \fontsize{9}{10.8}\selectfont
+    \begin{tabularx}{\linewidth}{@{}l X X@{}}
+      \textbf{Seam} & \textbf{Hostile risk} & \textbf{30\,s human check} \\
+      \midrule
+      #1 & #2 & #3
+    \end{tabularx}}}%
+  \par\medskip}
+
+\newcommand{\sechead}[3]{%
+  \par\smallskip\noindent
+  {\fontsize{9}{10.8}\selectfont\begin{tabularx}{\linewidth}{@{}l X@{}}
+    \toprule
+    \textbf{Uses} & #1 \\
+    \textbf{Establishes} & #2 \\
+    \textbf{Active symbols} & #3 \\
+    \bottomrule
+  \end{tabularx}}\par\medskip}
+
+\newenvironment{scoperail}[2]{%
+  \par\smallskip
+  \begin{list}{}{%
+    \setlength{\leftmargin}{10pt}%
+    \setlength{\rightmargin}{0pt}%
+    \setlength{\topsep}{2pt}%
+    \setlength{\partopsep}{0pt}%
+    \setlength{\parsep}{\parskip}%
+    \setlength{\itemsep}{0pt}%
+  }%
+  \item\relax
+  {\color{hairline}\hrule height 1.0pt}\vspace{3pt}%
+  \noindent{\fontsize{9}{10.8}\selectfont\textbf{Scope:} #1 \hfill \textbf{Live:} #2}\par\smallskip
+}{%
+  \vspace{2pt}{\color{hairline}\hrule height 0.6pt}%
+  \end{list}\par\smallskip}
+\newcommand{\railend}[1]{\par\smallskip\noindent{\fontsize{9}{10.8}\selectfont\textbf{End scope:} #1}\par\smallskip}
+
+\newcommand{\scopebind}[1]{%
+  \par\smallskip\noindent
+  {\fontsize{9}{10.8}\selectfont\textbf{Local symbols:} #1}\par\smallskip}
+
+\newenvironment{proofsketch}[1][Proof sketch]{%
+  \par\smallskip\noindent
+  \hspace*{0.2em}\vrule width 1.2pt\hspace*{0.7em}%
+  \begin{minipage}{\dimexpr\linewidth-1.0em\relax}
+  {\fontsize{9}{10.8}\selectfont\textbf{#1}}\par\smallskip\small
+}{%
+  \end{minipage}\par\smallskip
+}
+
+\newenvironment{toycheck}[1][Toy check]{%
+  \par\smallskip\noindent
+  \hspace*{0.2em}\vrule width 1.5pt\hspace*{0.8em}%
+  \begin{minipage}{\dimexpr\linewidth-1.1em\relax}
+  {\fontsize{9}{10.8}\selectfont\textbf{#1}}\par\smallskip\small
+}{%
+  \end{minipage}\par\smallskip
+}
+
+\newenvironment{nearmiss}[1][Near-miss]{%
+  \par\smallskip\noindent
+  \hspace*{0.2em}\vrule width 1.5pt\hspace*{0.8em}%
+  \begin{minipage}{\dimexpr\linewidth-1.1em\relax}
+  {\fontsize{9}{10.8}\selectfont\textbf{#1}}\par\smallskip\small
+}{%
+  \end{minipage}\par\smallskip
+}
+
+\newenvironment{aiusedeclaration}{%
+  \par\medskip\noindent\textbf{AI Use Declaration.}\ \small
+}{\par\medskip}
+
+% ---- Lamport 2-level structured proof helper (optional, long proofs only) ----
+\newenvironment{lproof}[1][Proof structure]{%
+  \par\medskip\noindent{\scshape #1.}\par\smallskip
+  \begin{list}{}{%
+    \setlength{\leftmargin}{1.6em}%
+    \setlength{\labelwidth}{1.4em}%
+    \setlength{\labelsep}{0.4em}%
+    \setlength{\itemsep}{4pt}%
+    \setlength{\topsep}{2pt}%
+  }
+}{%
+  \end{list}\par\medskip
+}
+\newcommand{\lstep}[3]{\item[\textbf{#1}] \textbf{#2}\mnote{\textbf{Why:} #3}}
+\newcommand{\lsub}[3]{\item[\textnormal{#1}] #2\mnote{\textbf{Why:} #3}}
+
+\endinput
