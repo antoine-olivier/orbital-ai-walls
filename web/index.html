@@ -63,6 +63,7 @@
         <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">ES</button>
         <button type="button" class="lang-btn" data-lang="zh" aria-pressed="false">中文</button>
       </div>
+      <a class="link" href="https://github.com/antoine-olivier/orbital-ai-walls/blob/main/v2-report.md" target="_blank" rel="noopener noreferrer" id="top-paper" data-i18n="topPaper">Paper ↗</a>
       <a class="link" href="https://github.com/antoine-olivier/orbital-ai-walls" target="_blank" rel="noopener noreferrer" data-i18n="topSource">Source ↗</a>
       <a class="link bar-author" href="#about" data-i18n="topAuthor">Author / CV</a>
       <button type="button" class="link" id="copy-link" data-i18n="copyLink">Copy link</button>
@@ -82,7 +83,7 @@
 
   <div class="dash">
     <div class="giants">
-      <p class="giant"><output class="giant-value" id="g-power" for="gw">1<small>GW</small></output><span class="giant-label" data-i18n="gPowerLabel">AI compute</span></p>
+      <p class="giant"><output class="giant-value" id="g-power" for="gw">1<small>GW</small></output><span class="giant-label" data-i18n="gPowerLabel">AI fleet power</span></p>
       <p class="giant" id="g-pass-box"><span class="giant-value" id="g-pass">–</span><span class="giant-label" id="g-pass-label">satellites in orbit</span></p>
       <p class="giant giant-wide"><span class="giant-value" id="g-lock">–</span><span class="giant-label" id="g-lock-label"></span></p>
     </div>
@@ -136,7 +137,7 @@
 <section class="stage story-stage" id="l1-trap" aria-labelledby="l1-title">
   <canvas class="stage-canvas" id="l1-canvas" aria-hidden="true"></canvas>
   <div class="stage-title">
-    <h2 id="l1-title" data-i18n="l1Title">Escaping to deep space takes 4.7× more rockets</h2>
+    <h2 id="l1-title" data-i18n="l1Title">Escaping to deep space takes 4.8× more rockets</h2>
     <div class="badge-row">
       <button type="button" class="action-pill" id="btn-prompt-l1" data-i18n="btnPromptL1">Send a prompt to L1</button>
       <p class="wall-badge" id="l1-badge" aria-live="polite"><span id="l1-badge-text" data-i18n="l1BadgeIdle">GROUND: &lt; 0.1 s · L1: 10.0 s PURE LIGHT DELAY</span></p>
@@ -145,7 +146,7 @@
       <div class="race-row"><span data-i18n="raceGround">Ground AI</span><div class="race-track"><i class="race-fill ground" id="race-ground"></i></div><b id="race-ground-t">&lt; 0.1 s</b></div>
       <div class="race-row"><span data-i18n="raceL1">L1 Orbital AI</span><div class="race-track"><i class="race-fill l1" id="race-l1"></i></div><b id="race-l1-t">0.0 s</b></div>
     </div>
-    <p class="stage-sub" data-i18n="l1Sub">Sun–Earth L1 avoids re-entry dust — at the cost of tankers, latency and bandwidth.</p>
+    <p class="stage-sub" data-i18n="l1Sub">Sun–Earth L1 avoids re-entry dust, at the cost of tankers and 10 s latency.</p>
   </div>
   <div class="dash">
     <div class="giants">
@@ -195,12 +196,12 @@
     <div>
       <p class="eyebrow" data-i18n="stressEyebrow">Interactive engineering stress-test</p>
       <h2 id="stress-title" data-i18n="stressTitle">Try to break the orbital wall</h2>
-      <p class="stress-sub" data-i18n="stressSub">Think the assumptions are too conservative? Toggle breakthroughs below — every ceiling recomputes live in WASM.</p>
+      <p class="stress-sub" data-i18n="stressSub">Think the assumptions are too conservative? Toggle breakthroughs below: every ceiling recomputes live in WASM.</p>
     </div>
     <div class="stress-live">
       <span class="stress-kicker" data-i18n="stressActiveLabel">ACTIVE CEILING</span>
       <div class="stress-readout">
-        <strong id="stress-wall">—</strong>
+        <strong id="stress-wall"> - </strong>
         <span class="stress-delta" id="stress-delta"></span>
       </div>
       <p class="stress-cause" id="stress-cause"></p>
@@ -260,9 +261,9 @@
         </div>
       </div>
       <div class="csat-metrics">
-        <div class="csat-metric"><strong id="csat-wall">—</strong><span data-i18n="csatWallLabel">Implied orbital wall</span></div>
-        <div class="csat-metric"><strong id="csat-al">—</strong><span data-i18n="csatAlLabel">Al₂O₃ at 100 GW</span></div>
-        <div class="csat-metric"><strong id="csat-rockets">—</strong><span data-i18n="csatRocketsLabel">Rockets/yr at 100 GW</span></div>
+        <div class="csat-metric"><strong id="csat-wall"> - </strong><span data-i18n="csatWallLabel">Implied orbital wall</span></div>
+        <div class="csat-metric"><strong id="csat-al"> - </strong><span data-i18n="csatAlLabel">Al₂O₃ at 100 GW</span></div>
+        <div class="csat-metric"><strong id="csat-rockets"> - </strong><span data-i18n="csatRocketsLabel">Rockets/yr at 100 GW</span></div>
       </div>
       <p class="csat-challenge"><a class="link" id="csat-mailto" href="mailto:antoineolivier@keplercircle.org?subject=Orbital%20AI%20Walls%20%E2%80%94%20Custom%20parameters" data-i18n="csatChallenge">Disagree with a constant? Email your numbers →</a></p>
     </div>
@@ -272,11 +273,11 @@
       <div class="ovg-grid">
         <div class="ovg-item">
           <span class="bound-idx" data-i18n="ovg1K">01 · LAUNCH LOGISTICS (20 YR)</span>
-          <div class="ovg-pair"><strong id="ovg-rockets">—</strong><span class="ovg-vs" data-i18n="ovgVsZero">vs. 0 on ground</span></div>
+          <div class="ovg-pair"><strong id="ovg-rockets"> - </strong><span class="ovg-vs" data-i18n="ovgVsZero">vs. 0 on ground</span></div>
         </div>
         <div class="ovg-item">
           <span class="bound-idx" data-i18n="ovg2K">02 · STRATOSPHERIC ALUMINA</span>
-          <div class="ovg-pair"><strong id="ovg-al">—</strong><span class="ovg-vs" data-i18n="ovgVsZeroT">vs. 0 t/yr on ground</span></div>
+          <div class="ovg-pair"><strong id="ovg-al"> - </strong><span class="ovg-vs" data-i18n="ovgVsZeroT">vs. 0 t/yr on ground</span></div>
         </div>
         <div class="ovg-item">
           <span class="bound-idx" data-i18n="ovg3K">03 · L1 LIGHT-SPEED LATENCY</span>
@@ -377,7 +378,7 @@
       <div class="app-panel" id="app-panel-2" role="tabpanel" hidden>
         <div class="cinema-panel-head">
           <p class="eyebrow" data-i18n="boundEyebrow">Scope &amp; engineering boundaries</p>
-          <h3 class="cinema-h3" data-i18n="boundTitle">What the model assumes — and explicitly excludes</h3>
+          <h3 class="cinema-h3" data-i18n="boundTitle">What the model assumes, and what it excludes</h3>
         </div>
         <div class="bound-grid" id="bound-grid">
           <article class="bound-item">
@@ -470,10 +471,10 @@ node verify-v2.mjs</code></pre>
       <h2 id="about-title">Antoine Olivier</h2>
       <p class="about-role" data-i18n="aboutRole">French Independent Researcher · Aviation systems background · Verifiable AI &amp; computational physics</p>
       <div class="bio-story">
-        <p data-i18n="bioP1">Independent researcher in France building verifiable computational physics, Rust/WASM engines, and machine-checked Lean 4 bounds via an adversarial multi-AI research harness (<b>Kerval</b>).</p>
-        <p data-i18n="bioP2">Built and stress-tested this entire orbital compute study — 105 KB zero-import WASM engine, 56 Rust tests, 7 Lean 4 proofs, and 5 blind cross-model audits — end-to-end in 24 hours.</p>
+        <p data-i18n="bioP1">Independent researcher in France building verifiable computational physics, Rust/WASM engines, and machine-checked Lean 4 bounds via an adversarial multi-AI harness (<b>Kerval</b>).</p>
+        <p data-i18n="bioP2">My workflow is simple: stress-test frontier claims from first principles, ship self-contained code anyone can audit offline, and publish negative results whenever my own ideas break.</p>
       </div>
-      <p class="bio-recruiter" data-i18n="bioRecruiter">Open to high-velocity R&amp;D, systems modeling, and verifiable AI roles — SpaceX, xAI, and frontier labs.</p>
+      <p class="bio-recruiter" data-i18n="bioRecruiter">Open to high-velocity R&amp;D, systems modeling, and verifiable AI roles (SpaceX, xAI, and frontier labs).</p>
       <div class="bio-actions">
         <a class="cta-btn primary" href="mailto:antoineolivier@keplercircle.org?subject=Orbital%20AI%20Walls%20%E2%80%94%20Parameters%20%2F%20Role" data-i18n="ctaBtnEmail">Email Antoine directly →</a>
         <button type="button" class="action-pill" id="btn-print-profile" data-i18n="btnPrintProfile">1-page PDF ⎙</button>
@@ -490,9 +491,9 @@ node verify-v2.mjs</code></pre>
       <p>Rust/WASM physics engine, Lean 4 formal bounds, and WebGL2 visualization built and audited in a single day.</p>
     </article>
     <article class="rigor-card">
-      <span class="rigor-num">5 audits</span>
-      <h3>Blind hostile reviews</h3>
-      <p>Attacked independently across Claude, Gemini and GPT to catch rounding bypasses, thermal bugs and framing drift.</p>
+      <span class="rigor-num">8 reviews</span>
+      <h3>Hostile scientific audits</h3>
+      <p>5 blind reviews and 3 counter-reviews across Claude, Gemini, and GPT caught thermal bugs, rounding flaws, and framing drift.</p>
     </article>
     <article class="rigor-card">
       <span class="rigor-num">131,072</span>
