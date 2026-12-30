@@ -599,10 +599,14 @@ class L1Scene {
     ctx.arc(lx, midY, activePing ? 4.2 : 3, 0, Math.PI * 2);
     ctx.fill();
 
-    // Distance & live pulse caption.
-    ctx.font = '500 12.5px "Inter", system-ui, sans-serif';
-    ctx.fillStyle = activePing ? 'rgba(255, 232, 185, 0.94)' : 'rgba(180, 210, 245, 0.72)';
+    // Distance & live pulse caption (with dark halo so orbital dots never wash it out).
+    ctx.font = '500 12.5px "IBM Plex Mono", monospace';
     ctx.textAlign = 'center';
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.92)';
+    ctx.lineWidth = 5;
+    ctx.lineJoin = 'round';
+    ctx.strokeText(caption, (earthX + l1X) * 0.5, midY - 16);
+    ctx.fillStyle = activePing ? 'rgba(255, 232, 185, 0.96)' : 'rgba(215, 232, 250, 0.92)';
     ctx.fillText(caption, (earthX + l1X) * 0.5, midY - 16);
     ctx.restore();
 

@@ -55,7 +55,7 @@
 <header class="stage hero" id="top">
   <canvas class="stage-canvas" id="orbit" aria-hidden="true"></canvas>
   <div class="bar">
-    <p><b>Starmind AI1 V2</b> <span class="disclaimer" data-i18n="disclaimer">Independent research · not affiliated with SpaceX, xAI or NVIDIA</span></p>
+    <p class="bar-brand"><b>Orbital AI Walls</b> <a class="brand-by" href="#about" data-i18n="brandBy">by Antoine Olivier</a> <span class="disclaimer" data-i18n="disclaimer">Independent · not affiliated with SpaceX, xAI or NVIDIA</span></p>
     <div class="bar-links">
       <div class="lang-switch" id="lang-switch" role="group" aria-label="Language">
         <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
@@ -63,8 +63,9 @@
         <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">ES</button>
         <button type="button" class="lang-btn" data-lang="zh" aria-pressed="false">中文</button>
       </div>
+      <a class="link" href="https://github.com/antoine-olivier/orbital-ai-walls" target="_blank" rel="noopener noreferrer" data-i18n="topSource">Source ↗</a>
+      <a class="link bar-author" href="#about" data-i18n="topAuthor">Author / CV</a>
       <button type="button" class="link" id="copy-link" data-i18n="copyLink">Copy link</button>
-      <a class="link" href="#burnup" data-i18n="explorePhysics">Explore physics ↓</a>
     </div>
   </div>
 
@@ -72,7 +73,7 @@
     <h1 id="title"><span data-i18n="heroTitlePre">Orbital AI hits a wall at </span><span class="keep wall-accent" id="wall">…</span></h1>
     <div class="badge-row">
       <p class="wall-badge" id="wall-badge" aria-live="polite"><span id="wall-badge-text">Loading model…</span> <a class="badge-link" id="wall-badge-link" href="#burnup" data-i18n="seeWhy" hidden>See why ↓</a></p>
-      <button type="button" class="action-pill" id="btn-jump-100" data-i18n="btnJump100">Test 100 GW →</button>
+      <button type="button" class="action-pill" id="btn-jump-100" data-i18n="btnJump100">Jump to 100 GW</button>
     </div>
     <p class="stage-sub" id="fleet-line">Loading the model.</p>
     <p class="notice" id="fatal" role="alert" hidden></p>
@@ -263,6 +264,7 @@
         <div class="csat-metric"><strong id="csat-al">—</strong><span data-i18n="csatAlLabel">Al₂O₃ at 100 GW</span></div>
         <div class="csat-metric"><strong id="csat-rockets">—</strong><span data-i18n="csatRocketsLabel">Rockets/yr at 100 GW</span></div>
       </div>
+      <p class="csat-challenge"><a class="link" id="csat-mailto" href="mailto:antoineolivier@keplercircle.org?subject=Orbital%20AI%20Walls%20%E2%80%94%20Custom%20parameters" data-i18n="csatChallenge">Disagree with a constant? Email your numbers →</a></p>
     </div>
 
     <div class="ovg-block" id="ovg-block">
@@ -460,29 +462,32 @@ node verify-v2.mjs</code></pre>
         <img src="./assets/antoine.jpg" alt="Antoine Olivier holding an AZERTY Global keyboard in Riaño" class="about-photo" id="about-photo" loading="lazy">
         <span class="about-monogram" id="about-monogram" aria-hidden="true">AO</span>
       </div>
-      <figcaption class="about-caption" data-i18n="aboutCaption">Riaño, Spain — holding an AZERTY Global hardware prototype</figcaption>
+      <figcaption class="about-caption" data-i18n="aboutCaption">Antoine Olivier · France</figcaption>
     </figure>
 
     <div class="about-bio">
       <p class="eyebrow" data-i18n="aboutEyebrow">About the author · France</p>
       <h2 id="about-title">Antoine Olivier</h2>
-      <p class="about-role" data-i18n="aboutRole">French Independent Researcher · Aviation background · Verifiable AI &amp; computational physics</p>
+      <p class="about-role" data-i18n="aboutRole">French Independent Researcher · Aviation systems background · Verifiable AI &amp; computational physics</p>
       <div class="bio-story">
-        <p data-i18n="bioP1">Based in France with a background in operational aviation systems, I started <b>AZERTY Global</b> in 2017 to fix an absurd legacy bug affecting tens of millions of users: Windows’ French AZERTY keyboard still cannot type basic characters like <code>É</code>, <code>Ç</code>, or <code>« »</code> natively. Going all-in on frontier AI a year ago massively accelerated the project across Windows, macOS, and Linux.</p>
-        <p data-i18n="bioP2">That product obsession pushed me to build <b>Kerval</b>, an adversarial multi-AI research harness (Claude, Gemini, GPT) backed by Rust, Lean 4 formal proofs, and hard falsification gates. In one year, it has powered certified math results (prime gaps, Erdős #7, 5 open-access Zenodo DOIs) and full physics studies like this one — built and audited end-to-end in 24 hours.</p>
+        <p data-i18n="bioP1">Independent researcher in France building verifiable computational physics, Rust/WASM engines, and machine-checked Lean 4 bounds via an adversarial multi-AI research harness (<b>Kerval</b>).</p>
+        <p data-i18n="bioP2">Built and stress-tested this entire orbital compute study — 105 KB zero-import WASM engine, 56 Rust tests, 7 Lean 4 proofs, and 5 blind cross-model audits — end-to-end in 24 hours.</p>
       </div>
-      <div class="bio-recruiter-row">
-        <p class="bio-recruiter" data-i18n="bioRecruiter">Open to R&amp;D, computational physics, verifiable AI, and high-velocity systems engineering roles (SpaceX, xAI, and frontier AI labs).</p>
-        <button type="button" class="action-pill" id="btn-print-profile" data-i18n="btnPrintProfile">1-page PDF profile ⎙</button>
+      <p class="bio-recruiter" data-i18n="bioRecruiter">Open to high-velocity R&amp;D, systems modeling, and verifiable AI roles — SpaceX, xAI, and frontier labs.</p>
+      <div class="bio-actions">
+        <a class="cta-btn primary" href="mailto:antoineolivier@keplercircle.org?subject=Orbital%20AI%20Walls%20%E2%80%94%20Parameters%20%2F%20Role" data-i18n="ctaBtnEmail">Email Antoine directly →</a>
+        <button type="button" class="action-pill" id="btn-print-profile" data-i18n="btnPrintProfile">1-page PDF ⎙</button>
+        <a class="cta-btn" href="https://github.com/antoine-olivier/orbital-ai-walls" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a class="cta-btn" href="https://x.com/_antoineolivier" target="_blank" rel="noopener noreferrer">X (@_antoineolivier)</a>
       </div>
     </div>
   </div>
 
   <div class="rigor-grid" id="rigor-grid">
     <article class="rigor-card">
-      <span class="rigor-num accent">1 day</span>
+      <span class="rigor-num accent">24 h</span>
       <h3>End-to-end sprint</h3>
-      <p>Rust/WASM physics engine, Lean 4 formal proofs, and WebGL2 visualization built and audited in a single intensive day.</p>
+      <p>Rust/WASM physics engine, Lean 4 formal bounds, and WebGL2 visualization built and audited in a single day.</p>
     </article>
     <article class="rigor-card">
       <span class="rigor-num">5 audits</span>
@@ -491,8 +496,8 @@ node verify-v2.mjs</code></pre>
     </article>
     <article class="rigor-card">
       <span class="rigor-num">131,072</span>
-      <h3>Bit-flips to kill our own idea</h3>
-      <p>Proved our own NVFP4 memory defense unnecessary under true FP32 scales — and retired it openly instead of shipping hype.</p>
+      <h3>Fault-injection tests</h3>
+      <p>Tested our own radiation-hardening idea (4-bit AI weights) with 131k simulated bit-flips, proved it unnecessary, and killed it openly.</p>
     </article>
     <article class="rigor-card">
       <span class="rigor-num">56 + 7</span>
@@ -502,9 +507,9 @@ node verify-v2.mjs</code></pre>
   </div>
 
   <div class="work-strip" id="work-strip">
-    <div class="work-item"><span class="bound-idx">01 · LEAN 4 &amp; MATH</span><b>Certified Prime Gaps &amp; Erdős #7</b><span>Machine-checked Lean 4 kernels (Chen / Polymath 8b bit-exact alignment), odd covering verification in Go, and 5 open-access Zenodo DOIs.</span></div>
-    <div class="work-item"><span class="bound-idx">02 · KERVAL HARNESS</span><b>Adversarial Multi-AI Research Engine</b><span>Cross-model auditing pipeline (Claude, Gemini, GPT) with blind hostile reviews and hard falsification gates — how this full study shipped in 1 day.</span></div>
-    <div class="work-item"><span class="bound-idx">03 · FLAGSHIP OPEN PRODUCT</span><b>AZERTY Global Standard</b><span>Born to fix Windows’ broken legacy French AZERTY (no native <code>É</code>, <code>Ç</code>, or <code>« »</code>) — rebuilt from scratch for Windows, macOS &amp; Linux · <a class="link" href="https://azerty.global" target="_blank" rel="noopener noreferrer">azerty.global →</a> · <a class="link" id="azerty-x-link" href="https://x.com/_antoineolivier" target="_blank" rel="noopener noreferrer">X thread →</a></span></div>
+    <div class="work-item"><span class="bound-idx">01 · LEAN 4 &amp; MATH</span><b>Certified Prime Gaps &amp; Erdős #7</b><span>Machine-checked Lean 4 kernels (Chen / Polymath 8b bit-exact alignment) &amp; Erdős #7 odd covering in Go · <a class="link" href="https://orcid.org/0009-0009-9710-3682" target="_blank" rel="noopener noreferrer">ORCID →</a> · <a class="link" href="https://zenodo.org/search?q=metadata.creators.person_or_org.identifiers.identifier%3A0009-0009-9710-3682" target="_blank" rel="noopener noreferrer">5 Zenodo DOIs →</a></span></div>
+    <div class="work-item"><span class="bound-idx">02 · KERVAL HARNESS</span><b>Adversarial Multi-AI Research Engine</b><span>Cross-model auditing pipeline (Claude, Gemini, GPT) with blind hostile reviews and hard falsification gates · <a class="link" href="https://github.com/antoine-olivier" target="_blank" rel="noopener noreferrer">GitHub →</a></span></div>
+    <div class="work-item"><span class="bound-idx">03 · FLAGSHIP OPEN PRODUCT (2017–2026)</span><b>AZERTY Global Standard</b><span>Born in 2017 to fix Windows’ legacy French AZERTY (no native <code>É</code>, <code>Ç</code>, or <code>« »</code>), massively accelerated with AI across Windows, macOS &amp; Linux · <a class="link" href="https://azerty.global" target="_blank" rel="noopener noreferrer">azerty.global →</a> · <a class="link" id="azerty-x-link" href="https://x.com/_antoineolivier" target="_blank" rel="noopener noreferrer">X article →</a></span></div>
   </div>
 
   <div class="open-q" id="open-q">
@@ -514,16 +519,19 @@ node verify-v2.mjs</code></pre>
         <span class="bound-idx">Q1</span>
         <h4>Re-entry Al₂O₃ ablation fraction</h4>
         <p>On V3 Starlink-scale structures, what real mass fraction survives as non-alumina CFRP/ceramic vs. vaporizing into stratospheric Al₂O₃?</p>
+        <a class="oq-reply" href="mailto:antoineolivier@keplercircle.org?subject=Re%3A%20Q1%20%E2%80%94%20Re-entry%20Al2O3%20ablation%20fraction" data-i18n="oqReply">Reply with data →</a>
       </article>
       <article class="oq-item">
         <span class="bound-idx">Q2</span>
         <h4>Vacuum radiator areal mass</h4>
         <p>Can deployed multi-MW heat-pipe radiators beat 5 kg/m² including micrometeoroid armor and pumped loops over a 5-year mission?</p>
+        <a class="oq-reply" href="mailto:antoineolivier@keplercircle.org?subject=Re%3A%20Q2%20%E2%80%94%20Vacuum%20radiator%20areal%20mass" data-i18n="oqReply">Reply with data →</a>
       </article>
       <article class="oq-item">
         <span class="bound-idx">Q3</span>
-        <h4>Deep-space optical ISL at 0.01 AU</h4>
-        <p>What laser terminal mass and pointing budget are needed to push Sun–Earth L1 past the 112 Gbit/s NASA Psyche DSOC scaling?</p>
+        <h4>Deep-space optical downlink from 0.01 AU</h4>
+        <p>What laser terminal mass and pointing budget are needed to push Sun–Earth L1 past the 112 Gbit/s NASA Psyche laser link scaling?</p>
+        <a class="oq-reply" href="mailto:antoineolivier@keplercircle.org?subject=Re%3A%20Q3%20%E2%80%94%20L1%20optical%20downlink%20from%200.01%20AU" data-i18n="oqReply">Reply with data →</a>
       </article>
     </div>
   </div>
@@ -532,19 +540,19 @@ node verify-v2.mjs</code></pre>
     <div>
       <p class="eyebrow" data-i18n="ctaEyebrow">Challenge the physics</p>
       <h3 class="cta-title" data-i18n="ctaTitle">Think an assumption here is wrong? Send me your real flight numbers.</h3>
-      <p class="cta-desc" data-i18n="ctaDesc">Building orbital compute, Starlink optics, Starship tankers, or vacuum radiators? I built this engine to stress-test the physics in the open — email me a parameter to test or reach out directly on X.</p>
+      <p class="cta-desc" data-i18n="ctaDesc">Building orbital compute, Starlink optics, Starship tankers, or vacuum radiators? Email me a parameter to test or reach out directly on X.</p>
     </div>
     <div class="cta-actions">
-      <a class="cta-btn primary" href="mailto:antoineolivier@keplercircle.org?subject=Starmind%20AI1%20%E2%80%94%20Orbital%20compute%20parameters" data-i18n="ctaBtnEmail">Email Antoine directly →</a>
+      <a class="cta-btn primary" href="mailto:antoineolivier@keplercircle.org?subject=Orbital%20AI%20Walls%20%E2%80%94%20Flight%20parameters" data-i18n="ctaBtnEmail">Email Antoine directly →</a>
       <a class="cta-btn" href="https://x.com/_antoineolivier" target="_blank" rel="noopener noreferrer" data-i18n="ctaBtnX">DM on X (@_antoineolivier)</a>
     </div>
   </div>
 
   <div class="contact-links" aria-label="Contact and public profiles">
     <a class="contact-pill primary" href="https://x.com/_antoineolivier" target="_blank" rel="noopener noreferrer">X / Twitter<span>@_antoineolivier</span></a>
-    <a class="contact-pill" href="https://github.com/antoine-olivier" target="_blank" rel="noopener noreferrer">GitHub<span>github.com/antoine-olivier</span></a>
+    <a class="contact-pill" href="https://github.com/antoine-olivier/orbital-ai-walls" target="_blank" rel="noopener noreferrer">GitHub<span>antoine-olivier/orbital-ai-walls</span></a>
     <a class="contact-pill" href="https://orcid.org/0009-0009-9710-3682" target="_blank" rel="noopener noreferrer">ORCID<span>0009-0009-9710-3682</span></a>
-    <a class="contact-pill primary" href="mailto:antoineolivier@keplercircle.org?subject=Starmind%20AI1%20%E2%80%94%20Orbital%20compute%20parameters"><em class="contact-label" data-i18n="contactEmail">Direct email</em><span>antoineolivier@keplercircle.org</span></a>
+    <a class="contact-pill primary" href="mailto:antoineolivier@keplercircle.org?subject=Orbital%20AI%20Walls%20%E2%80%94%20Flight%20parameters"><em class="contact-label" data-i18n="contactEmail">Direct email</em><span>antoineolivier@keplercircle.org</span></a>
   </div>
 
   <footer class="foot">

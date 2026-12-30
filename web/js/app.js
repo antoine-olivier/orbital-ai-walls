@@ -143,6 +143,11 @@ function renderCustomSat() {
   $('csat-wall').textContent = Number.isFinite(impliedWall) ? `${gwLimit(impliedWall)} GW` : `>${GW_MAX} GW`;
   $('csat-al').textContent = `${int(al100t)} ${tr.burnAlUnit}`;
   $('csat-rockets').textContent = `${int(rockets100Yr)} ${tr.burnLaunchUnit}`;
+  const csatMail = $('csat-mailto');
+  if (csatMail) {
+    const body = `Testing ${customKg} kg/kW -> implied orbital wall: ${Number.isFinite(impliedWall) ? gwLimit(impliedWall) + ' GW' : '>' + GW_MAX + ' GW'}. Here is the parameter I think should change:`;
+    csatMail.href = `mailto:antoineolivier@keplercircle.org?subject=${encodeURIComponent('Orbital AI Walls — Custom parameter challenge')}&body=${encodeURIComponent(body)}`;
+  }
 }
 
 function renderOrbitVsGround() {
@@ -170,7 +175,7 @@ function buildProofBrief() {
   const cause = last ? (tr.causes[last.cause] ?? CAUSES[last.cause].giant) : '';
   const url = `${location.origin}${location.pathname}#${toHash()}`;
   return [
-    'Starmind AI1 V2 (105 KB Rust/WASM · 0 cloud APIs · 7 Lean 4 bounds)',
+    'Orbital AI Walls (105 KB Rust/WASM · 0 cloud APIs · 7 Lean 4 bounds)',
     `${modelName} · ${cfg} -> Wall: ${Number.isFinite(curGw) ? `${gwLimit(curGw)} GW` : `>${GW_MAX} GW`}${cause ? ` (${cause})` : ''}`,
     `Verify live: ${url}`,
   ].join('\n');
@@ -947,7 +952,7 @@ function applyLanguage(lang) {
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     const val = tr[el.dataset.i18n];
     if (typeof val === 'string') {
-      if (el.dataset.i18n === 'bioP1' || el.dataset.i18n === 'bioP2') el.innerHTML = val;
+      if (el.dataset.i18n === 'bioP1' || el.dataset.i18n === 'bioP2' || el.dataset.i18n === 'verifySub') el.innerHTML = val;
       else el.textContent = val;
     }
   });
