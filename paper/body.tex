@@ -61,6 +61,27 @@ atmospheric reentry by relocating to Sun--Earth L1 triggers an exponential
 rocket-equation propellant penalty, an irreducible ten-second round-trip
 light delay, and inverse-square optical link attenuation.
 
+\paragraph{Global orbital compute landscape (US, Europe, China, Japan).}
+While gigawatt-scale orbital data centers remain unflown, early kW-scale
+in-orbit computing testbeds are already operating. In China, Beijing
+University of Posts and Telecommunications launched the open-research
+\emph{Tiansuan Constellation}~\cite{wang2021tiansuan} and demonstrated
+cloud-native space--ground collaborative AI inference in
+orbit~\cite{wang2023collab}; on May 14, 2025, Zhejiang Lab and Guoxing
+Aerospace (ADA Space) launched the first 12 interconnected satellites of
+the \emph{Three-Body Computing Constellation} (5\,POPS aggregate, 744\,TOPS
+peak per spacecraft, laser inter-satellite links)~\cite{threebody2025}.
+Parallel megawatt-class power-to-mass and thermal-radiator analyses appear
+in Chinese Space Solar Power Station (OMEGA-SSPS)
+studies~\cite{duan2022omega} and European ASCEND
+assessments~\cite{ascend2024}, while operational optical space links have
+been demonstrated in flight by NASA Psyche DSOC~\cite{dsoc2023} and Japan's
+JAXA/NICT LUCAS 1.8\,Gbit/s LEO--GEO and GEO--ground laser
+relays~\cite{jaxa2024lucas,nict2025laser}. The physical ceilings derived in
+this paper explain why kW-to-MW orbital edge constellations are feasible
+today, whereas scaling five orders of magnitude to 100\,GW hits hard
+atmospheric and rocket-equation walls.
+
 \paragraph{Contributions.}
 This paper presents an open, unified, zero-dependency engineering audit of
 gigawatt-scale orbital AI compute:
@@ -157,9 +178,9 @@ dominant unknown before flight hardware exists, we evaluate four literature
 models spanning nearly an order of magnitude:
 \begin{itemize}[leftmargin=1.4em,itemsep=2pt]
   \item \textbf{Optimistic (13.3\,kg/kW base):} anchored to public
-  175\,kW-class filing envelopes (4,000\,kg dry mass envelope and 72
-  accelerator equivalents per 175\,kW, with 13.58\,kg/kW effective in LEO
-  after adding the +0.284\,kg/kW radiator mass penalty).
+  175\,kW-class filing envelopes~\cite{fcc2026} (4,000\,kg dry mass
+  envelope and 72 accelerator equivalents per 175\,kW, with 13.58\,kg/kW
+  effective in LEO after adding the +0.284\,kg/kW radiator mass penalty).
   \item \textbf{NASA JPL low (34\,kg/kW)} and \textbf{NASA JPL high
   (59\,kg/kW):} subsystem-level power, thermal, radiation-shielding, and
   structural mass budgets from Turyshev et al.~\cite{jpl2026}.
@@ -217,7 +238,79 @@ on the front) and 17 of 28 pass under ASCEND. At 10\,GW, only Optimistic
 retains orbital survivors (9 of 28 feasible, 6 orbital on the front);
 JPL~34, JPL~59, and ASCEND drop to zero orbital survivors. At 100\,GW and
 175\,GW, zero orbital designs pass across all four mass models, leaving
-only the unscreened ground anchor.
+only the unscreened ground anchor. Figure~\ref{fig:matrix} maps every
+individual cell of the 28-design catalogue at 1\,GW, 10\,GW, and 100\,GW
+under the Optimistic mass model, showing exactly which physical wall
+eliminates each architecture.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\scriptsize, scale=0.92]
+  \foreach \p/\ptitle/\xoff in {0/{1\,GW (19/28 pass)}/0, 1/{10\,GW (9/28 pass)}/4.5, 2/{100\,GW (0/28 pass)}/9.0} {
+    \node[above] at (\xoff + 1.6, 3.85) {\textbf{\ptitle}};
+    \foreach \c/\clab in {0/SSO, 1/Dual, 2/30$^\circ$, 3/L1} {
+      \node at (\xoff + \c*0.8 + 0.4, 3.6) {\tiny \clab};
+    }
+  }
+  \foreach \r/\rlab in {6/100\,kW, 5/175\,kW, 4/250\,kW, 3/800\,kW, 2/1\,MW, 1/10\,MW, 0/10.4\,MW} {
+    \node[left] at (-0.1, \r*0.48 + 0.24) {\tiny \rlab};
+  }
+  \foreach \r in {3,4,5,6} {
+    \foreach \c in {0,1,2,3} {
+      \fill[black!78] (\c*0.8, \r*0.48) rectangle ++(0.74, 0.42);
+      \node[white] at (\c*0.8 + 0.37, \r*0.48 + 0.21) {\tiny OK};
+    }
+  }
+  \foreach \r in {0,1,2} {
+    \foreach \c in {0,1,2} {
+      \fill[gray!18] (\c*0.8, \r*0.48) rectangle ++(0.74, 0.42);
+      \draw[gray!60] (\c*0.8, \r*0.48) rectangle ++(0.74, 0.42);
+      \node[gray!75!black] at (\c*0.8 + 0.37, \r*0.48 + 0.21) {\tiny W};
+    }
+    \fill[black!78] (3*0.8, \r*0.48) rectangle ++(0.74, 0.42);
+    \node[white] at (3*0.8 + 0.37, \r*0.48 + 0.21) {\tiny OK};
+  }
+  \foreach \c in {0,1,2} {
+    \fill[gray!18] (4.5 + \c*0.8, 6*0.48) rectangle ++(0.74, 0.42);
+    \draw[gray!60] (4.5 + \c*0.8, 6*0.48) rectangle ++(0.74, 0.42);
+    \node[gray!75!black] at (4.5 + \c*0.8 + 0.37, 6*0.48 + 0.21) {\tiny N};
+  }
+  \foreach \r in {3,4,5} {
+    \foreach \c in {0,1,2} {
+      \fill[black!78] (4.5 + \c*0.8, \r*0.48) rectangle ++(0.74, 0.42);
+      \node[white] at (4.5 + \c*0.8 + 0.37, \r*0.48 + 0.21) {\tiny OK};
+    }
+  }
+  \foreach \r in {0,1,2} {
+    \foreach \c in {0,1,2} {
+      \fill[gray!18] (4.5 + \c*0.8, \r*0.48) rectangle ++(0.74, 0.42);
+      \draw[gray!60] (4.5 + \c*0.8, \r*0.48) rectangle ++(0.74, 0.42);
+      \node[gray!75!black] at (4.5 + \c*0.8 + 0.37, \r*0.48 + 0.21) {\tiny W};
+    }
+  }
+  \foreach \r in {0,1,2,3,4,5,6} {
+    \fill[gray!18] (4.5 + 3*0.8, \r*0.48) rectangle ++(0.74, 0.42);
+    \draw[gray!60] (4.5 + 3*0.8, \r*0.48) rectangle ++(0.74, 0.42);
+    \node[gray!75!black] at (4.5 + 3*0.8 + 0.37, \r*0.48 + 0.21) {\tiny L};
+  }
+  \foreach \r in {0,1,2,3,4,5,6} {
+    \foreach \c in {0,1,2} {
+      \fill[gray!18] (9.0 + \c*0.8, \r*0.48) rectangle ++(0.74, 0.42);
+      \draw[gray!60] (9.0 + \c*0.8, \r*0.48) rectangle ++(0.74, 0.42);
+      \node[gray!75!black] at (9.0 + \c*0.8 + 0.37, \r*0.48 + 0.21) {\tiny A+L};
+    }
+    \fill[gray!18] (9.0 + 3*0.8, \r*0.48) rectangle ++(0.74, 0.42);
+    \draw[gray!60] (9.0 + 3*0.8, \r*0.48) rectangle ++(0.74, 0.42);
+    \node[gray!75!black] at (9.0 + 3*0.8 + 0.37, \r*0.48 + 0.21) {\tiny L};
+  }
+  \node[below] at (6.1, -0.25) {\tiny Key: \textbf{OK} = pass \quad \textbf{W} = width ($\ge 67''$) \quad \textbf{N} = count ($\ge 10^5$) \quad \textbf{A} = alumina ($>10$\,Gg/yr) \quad \textbf{L} = launch/tankers};
+\end{tikzpicture}
+\caption{Complete 28-design orbital survival matrix (Optimistic 13.3\,kg/kW
+model, full mitigations) across 1\,GW, 10\,GW, and 100\,GW. By 10\,GW, L1
+is closed by tankers and 100\,kW LEO units exceed 100,000 objects; by
+100\,GW, zero orbital architectures survive.}
+\label{fig:matrix}
+\end{figure}
 
 \begin{table}[htbp]
 \centering
@@ -299,8 +392,8 @@ mass penalty, never an artificial veto.
 \paragraph{Second-law Carnot ceiling on active heat pumps.}
 Elevating GPU waste heat $Q_c$ from $T_c = 350$\,K to a higher radiator
 temperature $T_h = 450$\,K using an active heat pump with second-law
-efficiency $\eta_{\mathrm{II}} \in (0, 1]$ requires electrical compressor
-work
+efficiency $\eta_{\mathrm{II}} \in (0, 1]$ is bounded by Carnot's second
+law~\cite{carnot1824}: additional electrical compressor work is
 \begin{equation}
 \label{eq:carnot}
 W_{\mathrm{comp}} = Q_c\,\frac{T_h - T_c}{\eta_{\mathrm{II}} T_c},
@@ -320,9 +413,45 @@ collapses exactly to $(T_c/T_h)^3 = (350/450)^3 = 0.4706$ (saving at most
 52.9\% area, never the naive $(350/450)^4 = 0.366$ / 63.4\% reduction). At
 a realistic $\eta_{\mathrm{II}} = 0.35$, the ratio rises to $0.665$ while
 adding $+81.6\%$ electrical compressor load (and still excluding Earth
-infrared heating). High-temperature nuclear reactor loops (700--1,000\,K)
-do not eliminate the 320--350\,K silicon radiator loop; they add a second
-radiator subsystem.
+infrared heating). Figure~\ref{fig:carnot} plots all three curves across
+$T_h \in [350, 550]$\,K. High-temperature nuclear reactor loops
+(700--1,000\,K) do not eliminate the 320--350\,K silicon radiator loop;
+they add a second radiator subsystem.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.045cm, y=3.6cm, font=\footnotesize]
+  \draw[->, line width=0.6pt] (0,0) -- (212,0) node[right] {$T_h$\,(K)};
+  \draw[->, line width=0.6pt] (0,0) -- (0,1.08) node[above] {$A_h / A_c$};
+  \foreach \t/\x in {350/0, 400/50, 450/100, 500/150, 550/200} {
+    \draw (\x, 0.02) -- (\x, -0.02) node[below] {\t};
+  }
+  \foreach \y in {0.2, 0.4, 0.6, 0.8, 1.0} {
+    \draw (2, \y) -- (-2, \y) node[left] {\y};
+    \draw[gray!20] (0, \y) -- (205, \y);
+  }
+  \draw[dashed, gray] (100, 0) -- (100, 1.0);
+  \draw[line width=1.1pt, black] plot[smooth] coordinates {
+    (0,1.000) (25,0.903) (50,0.826) (75,0.742) (100,0.665) (125,0.596) (150,0.535) (175,0.481) (200,0.434)
+  } node[right] {$\eta_{\mathrm{II}}=0.35$};
+  \draw[line width=1.0pt, dashed, black] plot[smooth] coordinates {
+    (0,1.000) (25,0.813) (50,0.670) (75,0.559) (100,0.471) (125,0.400) (150,0.343) (175,0.296) (200,0.258)
+  } node[right] {Carnot $(T_c/T_h)^3$};
+  \draw[line width=0.8pt, dotted, gray!80!black] plot[smooth] coordinates {
+    (0,1.000) (25,0.759) (50,0.586) (75,0.460) (100,0.366) (125,0.295) (150,0.240) (175,0.197) (200,0.164)
+  } node[right] {Naive $(T_c/T_h)^4$};
+  \fill (100, 0.665) circle (1.8pt);
+  \fill (100, 0.471) circle (1.8pt);
+  \fill[gray] (100, 0.366) circle (1.6pt);
+  \node[above right] at (102, 0.665) {\scriptsize 0.665};
+  \node[above right] at (102, 0.471) {\scriptsize 0.471};
+\end{tikzpicture}
+\caption{Active heat-pump radiator area ratio $A_h / A_c$ versus elevated
+radiator temperature $T_h$ for $T_c = 350$\,K. Because compressor work adds
+rejected heat, the ideal Carnot lower bound scales as $(T_c/T_h)^3$, never
+the naive $(T_c/T_h)^4$.}
+\label{fig:carnot}
+\end{figure}
 
 % =========================================================================
 \section{Stratospheric Alumina and Launch Cadence in LEO}
@@ -354,8 +483,12 @@ $M(\mathrm{Al_2O_3}) / (2 M(\mathrm{Al})) = 101.96 / 53.96 = 1.8895$:
 \end{equation}
 The 10,000\,t/yr (10\,Gg/yr) screening benchmark follows Maloney et
 al.~\cite{maloney2025} and complements Ferreira et al.'s ozone-depletion
-yield analysis~\cite{ferreira2024}. Launch cadence is screened jointly
-against the Michigan 1-launch/day scaling ($34.7 \times 13 / m_{\mathrm{eff}}$\,GW,
+yield analysis~\cite{ferreira2024}, Boley and Byers' orbital atmospheric
+risk framing~\cite{boley2021}, Schulz and Glassmeier's reentry metal
+inventory~\cite{schulz2021}, and Murphy et al.'s direct in-situ detection of
+spacecraft reentry metals in stratospheric aerosol
+particles~\cite{murphy2023}. Launch cadence is screened jointly against
+the Michigan 1-launch/day scaling ($34.7 \times 13 / m_{\mathrm{eff}}$\,GW,
 giving 33.2\,GW at 13.58\,kg/kW) and a 7,300-launch 20-year ceiling at
 100\,t per heavy-lift launch.
 
@@ -418,6 +551,42 @@ $2\times$ and modular ORU servicing reduces replacement mass by $2.5\times$
 \textbf{18.04\,GW} in LEO, well before the 33.2\,GW launch cadence limit.
 Under NASA JPL~34, JPL~59, and EU ASCEND mass budgets, the fully mitigated
 ceiling falls to 7.15\,GW, 4.13\,GW, and 6.08\,GW respectively.
+Figure~\ref{fig:isowall} generalizes this sensitivity continuously from
+4\,kg/kW (far-future ultra-light hardware) to 70\,kg/kW, demonstrating that
+even a hypothetical 5\,kg/kW spacecraft still hits a finite atmospheric
+ceiling ($\approx 49$\,GW fully mitigated, or $\approx 9.8$\,GW baseline).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.145cm, y=0.068cm, font=\footnotesize]
+  \draw[->, line width=0.6pt] (0,0) -- (73,0) node[right] {kg/kW};
+  \draw[->, line width=0.6pt] (0,0) -- (0,66) node[above] {LEO ceiling (GW)};
+  \foreach \x in {10,20,30,40,50,60,70} {
+    \draw (\x, 1.2) -- (\x, -1.2) node[below] {\x};
+  }
+  \foreach \y in {10,20,30,40,50,60} {
+    \draw (1, \y) -- (-1, \y) node[left] {\y};
+    \draw[gray!20] (0, \y) -- (70, \y);
+  }
+  \draw[line width=1.2pt, black] plot[smooth] coordinates {
+    (4,61.2) (6,40.8) (8,30.6) (10,24.5) (13.58,18.04) (20,12.25) (34,7.15) (40,6.08) (59,4.13) (70,3.50)
+  };
+  \node[above right] at (17.5, 22.0) {\textbf{Full mitigation (CFRP+ORU+slots)}};
+  \draw[line width=0.9pt, dashed, gray!80!black] plot[smooth] coordinates {
+    (4,12.25) (6,8.17) (8,6.13) (10,4.90) (13.58,3.61) (20,2.45) (34,1.43) (40,1.22) (59,0.83) (70,0.70)
+  };
+  \node[above right] at (22, 5.2) {Baseline (Al, 5-yr)};
+  \foreach \m/\g/\lab in {13.58/18.04/Opt., 34/7.15/JPL\,34, 59/4.13/JPL\,59} {
+    \fill (\m, \g) circle (1.8pt);
+    \draw[dotted, gray] (\m, 0) -- (\m, \g);
+    \node[above] at (\m, \g + 2.2) {\scriptsize \lab};
+  }
+\end{tikzpicture}
+\caption{Continuous LEO orbital compute ceiling (GW) versus spacecraft
+specific mass (kg/kW), anchored to the WASM 13.58\,kg/kW Optimistic case.
+Even at 5\,kg/kW, stratospheric alumina caps LEO well below 100\,GW.}
+\label{fig:isowall}
+\end{figure}
 
 % =========================================================================
 \section{The Sun--Earth L1 Escape Trap}
@@ -433,7 +602,8 @@ three tighter deep-space walls:
   \item \textbf{Tsiolkovsky tanker multiplier ($4.77\times$).} Injecting
   an upper stage from LEO toward L1 requires $\Delta v = 3{,}500$\,m/s. At
   vacuum specific impulse $I_{\mathrm{sp}} = 380$\,s ($g_0 =
-  9.80665$\,m/s$^2$), the rocket equation yields mass ratio
+  9.80665$\,m/s$^2$), the Tsiolkovsky rocket equation~\cite{tsiolkovsky1903}
+  yields mass ratio
   \begin{equation}
   \label{eq:tsiolkovsky}
   R = \exp\!\left(\frac{\Delta v}{I_{\mathrm{sp}}\,g_0}\right)
@@ -522,10 +692,10 @@ of count.
 Our twilight attitude solver (\texttt{brdf\_thermal\_control.rs}) models a
 planar 840\,m$^2$ solar facet at 550\,km (30$^\circ$ observer elevation,
 6$^\circ$ solar depression, 24$^\circ$ phase angle, 993\,km slant range)
-using an isotropic Ashikhmin--Shirley BRDF with Schlick Fresnel reflectance
-and a 64-ring analytic-azimuth Earth view-factor integral (environmental
-loading scaling linearly from 0 to 200\,W/m$^2$ between deep space and
-full nadir). The solver sweeps 3,368 discrete tilt/roll commands
+using an isotropic Ashikhmin--Shirley BRDF~\cite{ashikhmin2000} with
+Schlick Fresnel reflectance~\cite{schlick1994} and a 64-ring
+analytic-azimuth Earth view-factor integral (environmental loading scaling
+linearly from 0 to 200\,W/m$^2$ between deep space and full nadir). The solver sweeps 3,368 discrete tilt/roll commands
 ($\theta \in [0^\circ, 90^\circ]$ in 1$^\circ$ steps; roll $\in [0^\circ,
 180^\circ]$ in 5$^\circ$ steps) while solving the coupled steady-state
 radiator energy balance:
@@ -561,28 +731,43 @@ bare panels, versus 1.04\% with a diffuse dark visor.}
 
 \begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[x=0.145cm, y=0.62cm, font=\small]
-  \draw[->, line width=0.6pt] (0,0) -- (64,0) node[right] {\footnotesize \% power lost};
-  \foreach \x in {0,20,40,60} {
-    \draw (\x, 0.12) -- (\x, -0.12) node[below] {\footnotesize \x\%};
-  }
-  % Bars for V > 7 power penalty
-  \fill[black!82] (0, 2.5) rectangle (57.74, 3.15);
-  \node[left] at (-0.8, 2.82) {\footnotesize Bare solar panel};
-  \node[right] at (58.3, 2.82) {\footnotesize \textbf{57.74\%}};
-
-  \fill[gray!60] (0, 1.45) rectangle (1.5, 2.1);
-  \node[left] at (-0.8, 1.78) {\footnotesize Dark visor (VisorSat)};
-  \node[right] at (2.2, 1.78) {\footnotesize \textbf{1.04\%}};
-
-  \fill[gray!35] (0, 0.4) rectangle (0.6, 1.05);
-  \node[left] at (-0.8, 0.72) {\footnotesize Mirror film coating};
-  \node[right] at (1.4, 0.72) {\footnotesize \textbf{0.00\%}};
+\begin{tikzpicture}[font=\footnotesize]
+  \begin{scope}[x=0.075cm, y=0.62cm]
+    \node[above] at (32, 3.6) {\textbf{(a) Net power lost for $V > 7$}};
+    \draw[->, line width=0.6pt] (0,0) -- (66,0) node[right] {\tiny \%};
+    \foreach \x in {0,20,40,60} { \draw (\x, 0.12) -- (\x, -0.12) node[below] {\tiny \x\%}; }
+    \fill[black!82] (0, 2.4) rectangle (57.74, 3.0);
+    \node[left] at (-1, 2.7) {\tiny Bare};
+    \node[right] at (58.2, 2.7) {\tiny \textbf{57.7\%}};
+    \fill[gray!60] (0, 1.35) rectangle (1.6, 1.95);
+    \node[left] at (-1, 1.65) {\tiny Visor};
+    \node[right] at (2.2, 1.65) {\tiny \textbf{1.04\%}};
+    \fill[gray!35] (0, 0.3) rectangle (0.7, 0.9);
+    \node[left] at (-1, 0.6) {\tiny Film};
+    \node[right] at (1.5, 0.6) {\tiny \textbf{0.0\%}};
+  \end{scope}
+  \begin{scope}[xshift=6.5cm, x=0.082cm, y=0.105cm]
+    \node[above] at (30, 25.5) {\textbf{(b) Radiator $T(\theta)$ vs.\ tilt}};
+    \draw[->, line width=0.6pt] (0,0) -- (63,0) node[right] {\tiny $\theta^\circ$};
+    \draw[->, line width=0.6pt] (0,0) -- (0,24) node[above] {\tiny K};
+    \foreach \x in {0,15,30,45,60} { \draw (\x, 0.6) -- (\x, -0.6) node[below] {\tiny \x}; }
+    \foreach \y/\t in {2/302, 10/310, 20/320} {
+      \draw (1, \y) -- (-1, \y) node[left] {\tiny \t};
+      \draw[gray!20] (0, \y) -- (60, \y);
+    }
+    \draw[line width=1.1pt, black] plot[smooth] coordinates {
+      (0,20.00) (16,22.45) (17,22.37) (24,21.06) (35,17.47) (44,13.04) (58,2.72)
+    };
+    \fill (16, 22.45) circle (1.8pt);
+    \node[above right] at (16, 22.45) {\tiny 322.5\,K peak};
+    \draw[dashed, gray] (0,20) -- (60,20);
+  \end{scope}
 \end{tikzpicture}
-\caption{Net solar power lost to satisfy the Vera C. Rubin $V > 7$
-brightness limit at 550\,km across three surface coatings. Optical glare is
-an engineering problem solvable with coatings, unlike reentry alumina or L1
-tankers.}
+\caption{Coupled twilight optics and thermodynamics at 550\,km: (a)~net
+solar power penalty to meet Vera C. Rubin's $V > 7$ limit across coatings;
+(b)~non-monotonic radiator equilibrium temperature versus tilt angle
+$\theta$, peaking at 322.45\,K (16$^\circ$) as Earth infrared view rises
+before solar power drop cools the panel to 302.7\,K.}
 \label{fig:glare}
 \end{figure}
 
@@ -604,7 +789,9 @@ d_{\mathrm{slot}}$~\cite{perturb2022}), the internal pairwise collision
 index vanishes, leaving background debris interception proportional to
 total collision area $A_{\mathrm{coll}} = (A_{\mathrm{pv}} +
 A_{\mathrm{rad}}/2)/2$. Catastrophic collision fragmentation at the
-40\,J/g threshold follows the NASA Standard Breakup Model:
+40\,J/g threshold, which drives long-term orbital debris
+cascades~\cite{kessler1978}, follows the NASA Standard Breakup
+Model~\cite{johnson2001,breakup2025}:
 \begin{equation}
 \label{eq:breakup}
 N(> L_c) = 0.1\,\bigl(m_{\mathrm{target}} + m_{\mathrm{impactor}}\bigr)^{0.75}
@@ -744,8 +931,29 @@ vs.\ 37--44\% unnormalized). We therefore \textbf{openly retired ScaleGuard}
 as an NVFP4 defense rather than publishing a software-emulation artifact.
 
 % =========================================================================
-\section{Reproducibility and Offline WASM Audit}
+\section{Open Engineering Questions, Reproducibility, and AI Disclosure}
 \label{sec:repro}
+
+\subsection{Three Open Flight-Data Questions for Orbital Engineers}
+
+Because no gigawatt-scale orbital AI constellation has flown, three
+empirical measurements from active launch and constellation operators would
+most sharply refine these bounds:
+\begin{enumerate}[leftmargin=1.6em,itemsep=3pt]
+  \item \textbf{Reentry $\mathrm{Al_2O_3}$ ablation fraction.} On V3
+  Starlink-scale composite structures, what fraction of dry mass survives
+  as non-alumina CFRP or ceramic rather than oxidizing into stratospheric
+  $\mathrm{Al_2O_3}$?
+  \item \textbf{Deployed vacuum radiator areal mass.} Can multi-MW
+  deployable heat-pipe radiators beat 5\,kg/m$^2$ including micrometeoroid
+  armor, manifolds, and pumped loops over a 5-year service life?
+  \item \textbf{Deep-space optical downlink from 0.01\,AU.} What flight
+  laser terminal mass and pointing budget are required to push Sun--Earth
+  L1 substantially beyond the 111.55\,Gbit/s single-terminal Psyche DSOC
+  scaling?
+\end{enumerate}
+
+\subsection{Reproducibility and Offline WASM Audit}
 
 Every figure in this paper and its interactive companion explorer
 (\url{https://orbital-ai-walls.pages.dev}) is computed live from a single
@@ -756,14 +964,24 @@ zero-import Rust/WebAssembly module (\texttt{web/starmind\_wasm.wasm},
 reproduction scripts are MIT-licensed at
 \url{https://github.com/antoine-olivier/orbital-ai-walls}.
 
+\subsection{Full AI Use and Verification Disclosure}
+
 \begin{aiusedeclaration}
-This study was built and audited using the author's multi-model adversarial
-research harness (Kerval), orchestrating Claude, Gemini, and GPT across
-eight hostile scientific reviews and counter-reviews. Every numerical claim,
-Rust test (56/56), WebAssembly parity check, Lean~4 theorem (7/7), and
-negative falsification experiment (131,072 bit-flips) was executed and
-verified locally by deterministic software tools under the author's direct
-supervision.
+In the interest of complete scientific transparency, frontier AI models
+(Claude, Gemini, and GPT) were actively used throughout this study via the
+author's multi-model adversarial research harness (\emph{Kerval}) to assist
+with Rust/WebAssembly implementation, LaTeX typesetting, interactive WebGL2
+visualization, and eight independent hostile scientific reviews and
+counter-reviews. Crucially, no numerical result, proof, or empirical claim
+was accepted on LLM authority alone: (i)~every quantitative table and plot
+was computed deterministically by compiled Rust/WASM binaries passing 56/56
+unit tests and offline Node parity checks; (ii)~all seven formal arithmetic
+bounds were machine-checked by the Lean~4.33.0 kernel with zero
+\texttt{sorry} and zero custom axioms; (iii)~the 131,072 fault-injection
+trials retiring \emph{ScaleGuard-NVFP4} were executed locally on PyTorch
+and CUDA; and (iv)~every primary citation was verified against its
+published record. The author assumes full responsibility for all equations,
+interpretations, and remaining limitations.
 \end{aiusedeclaration}
 
 % =========================================================================
