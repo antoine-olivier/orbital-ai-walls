@@ -11,5 +11,9 @@ earth-clouds.jpg
 share.jpg
   Rendered from this page.
 
-Archivo-VF.woff2, HankenGrotesk-VF.woff2
-  SIL Open Font License 1.1, see OFL.txt.
+antoine.jpg
+  Author portrait (Antoine Olivier, Riaño, Spain).
+
+IBMPlexSans-{400,500,600,700}.woff2, IBMPlexMono-{400,500,600}.woff2
+  IBM Plex Sans & IBM Plex Mono — Copyright © 2017 IBM Corp.
+  Licensed under SIL Open Font License 1.1, see OFL.txt.

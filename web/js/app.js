@@ -198,10 +198,13 @@ function renderEvidenceTab(idx) {
     if (tr.evTabs[i]) b.textContent = tr.evTabs[i];
   });
 
-  const w0 = walls[0] ? gwLimit(walls[0]) : '18.0';
-  const w1 = walls[1] ? gwLimit(walls[1]) : '7.1';
-  const w2 = walls[2] ? gwLimit(walls[2]) : '4.1';
-  const w3 = walls[3] ? gwLimit(walls[3]) : '6.1';
+  const rawW = [
+    Number.isFinite(walls[0]) ? walls[0] : 18.04,
+    Number.isFinite(walls[1]) ? walls[1] : 7.15,
+    Number.isFinite(walls[2]) ? walls[2] : 4.13,
+    Number.isFinite(walls[3]) ? walls[3] : 6.08,
+  ];
+  const maxAxis = Math.max(20, Math.ceil(Math.max(...rawW) / 5) * 5);
 
   const svgs = [
     `<svg viewBox="0 0 560 250" role="img" aria-label="Orbital wall by mass study">
@@ -209,24 +212,26 @@ function renderEvidenceTab(idx) {
         <linearGradient id="g-sun" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#ffd9a0" stop-opacity=".35"/><stop offset="100%" stop-color="#ffd9a0"/></linearGradient>
         <linearGradient id="g-emb" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#ff5a2b" stop-opacity=".35"/><stop offset="100%" stop-color="#ff7a4d"/></linearGradient>
       </defs>
-      ${[0, 5, 10, 15, 20].map((v) => {
-        const x = 192 + (v / 20) * 310;
+      ${[0, 0.25, 0.5, 0.75, 1].map((f) => {
+        const v = Math.round(f * maxAxis);
+        const x = 192 + f * 310;
         return `<line x1="${x}" y1="24" x2="${x}" y2="218" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 4"/>
-          <text x="${x}" y="238" text-anchor="middle" fill="#6f7a8a" font-family="Inter,sans-serif" font-size="11">${v} GW</text>`;
+          <text x="${x}" y="238" text-anchor="middle" fill="#6f7a8a" font-family="IBM Plex Sans,sans-serif" font-size="11">${v} GW</text>`;
       }).join('')}
       ${[
-        [tr.models[0].split(' (')[0], '13 kg/kW', Number(w0) || 18, 'url(#g-sun)', '#ffd9a0', 48],
-        [tr.models[1].split(' (')[0], '34 kg/kW', Number(w1) || 7.1, 'url(#g-emb)', '#ff8a66', 98],
-        [tr.models[3].split(' (')[0], '40–115 kg/kW', Number(w3) || 6.1, 'url(#g-emb)', '#ff7347', 148],
-        [tr.models[2].split(' (')[0], '59 kg/kW', Number(w2) || 4.1, 'url(#g-emb)', '#ff5a2b', 198],
+        [tr.models[0].split(' (')[0], '13 kg/kW', rawW[0], 'url(#g-sun)', '#ffd9a0', 48],
+        [tr.models[1].split(' (')[0], '34 kg/kW', rawW[1], 'url(#g-emb)', '#ff8a66', 98],
+        [tr.models[3].split(' (')[0], '40–115 kg/kW', rawW[3], 'url(#g-emb)', '#ff7347', 148],
+        [tr.models[2].split(' (')[0], '59 kg/kW', rawW[2], 'url(#g-emb)', '#ff5a2b', 198],
       ].map(([name, sub, gw, fill, dot, y]) => {
-        const bw = Math.max(16, (gw / 20) * 310);
-        return `<text x="6" y="${y - 4}" fill="#eef3fa" font-family="Space Grotesk,sans-serif" font-size="14" font-weight="600">${name}</text>
-          <text x="6" y="${y + 12}" fill="#7f8a9a" font-family="Inter,sans-serif" font-size="11.5">${sub}</text>
+        const bw = Math.max(4, Math.min(310, (gw / maxAxis) * 310));
+        const lbl = gw <= 1.001 ? '< 1 GW' : `${gwLimit(gw)} GW`;
+        return `<text x="6" y="${y - 4}" fill="#eef3fa" font-family="IBM Plex Sans,sans-serif" font-size="14" font-weight="600">${name}</text>
+          <text x="6" y="${y + 12}" fill="#7f8a9a" font-family="IBM Plex Sans,sans-serif" font-size="11.5">${sub}</text>
           <rect x="192" y="${y - 10}" width="310" height="14" fill="rgba(255,255,255,0.04)" rx="7"/>
-          <rect x="192" y="${y - 10}" width="${bw.toFixed(0)}" height="14" fill="${fill}" rx="7"/>
-          <circle cx="${(192 + bw).toFixed(0)}" cy="${y - 3}" r="4.5" fill="${dot}"/>
-          <text x="${(204 + bw).toFixed(0)}" y="${y + 2}" fill="#fff" font-family="Space Grotesk,sans-serif" font-size="14" font-weight="600">${gw} GW</text>`;
+          <rect x="192" y="${y - 10}" width="${bw.toFixed(1)}" height="14" fill="${fill}" rx="7"/>
+          <circle cx="${(192 + bw).toFixed(1)}" cy="${y - 3}" r="4.5" fill="${dot}"/>
+          <text x="${(204 + bw).toFixed(1)}" y="${y + 2}" fill="#fff" font-family="IBM Plex Sans,sans-serif" font-size="14" font-weight="600">${lbl}</text>`;
       }).join('')}
     </svg>`,
 
@@ -350,16 +355,17 @@ function renderEvidenceTab(idx) {
       </defs>
       <text x="6" y="24" fill="#8f9bad" font-family="Inter,sans-serif" font-size="11.5">${sv.glareHead}</text>
       ${[
-        [sv.glareBare, 58, 'url(#g-red)', '#ff5a2b', 64, sv.lost('58%')],
+        [sv.glareBare, 57.74, 'url(#g-red)', '#ff5a2b', 64, sv.lost('57.7%')],
         [sv.glareVisor, 1.04, 'url(#g-grn)', '#ffd9a0', 114, sv.lost('1.0%')],
-        [sv.glareMirror, 0.2, 'url(#g-grn)', '#5ce69a', 164, sv.lost('0%')],
+        [sv.glareMirror, 0, 'url(#g-grn)', '#5ce69a', 164, sv.lost('0%')],
       ].map(([label, pctVal, fill, dot, y, txt]) => {
-        const bw = Math.max(10, (pctVal / 65) * 310);
-        return `<text x="6" y="${y}" fill="#eef3fa" font-family="Space Grotesk,sans-serif" font-size="14" font-weight="600">${label}</text>
+        const bw = (pctVal / 65) * 310;
+        const bar = bw > 0 ? `<rect x="176" y="${y - 12}" width="${bw.toFixed(1)}" height="16" fill="${fill}" rx="8"/>` : '';
+        return `<text x="6" y="${y}" fill="#eef3fa" font-family="IBM Plex Sans,sans-serif" font-size="14" font-weight="600">${label}</text>
           <rect x="176" y="${y - 12}" width="310" height="16" fill="rgba(255,255,255,0.04)" rx="8"/>
-          <rect x="176" y="${y - 12}" width="${bw.toFixed(0)}" height="16" fill="${fill}" rx="8"/>
-          <circle cx="${(176 + bw).toFixed(0)}" cy="${y - 4}" r="4.5" fill="${dot}"/>
-          <text x="${(188 + bw).toFixed(0)}" y="${y + 1}" fill="#fff" font-family="Space Grotesk,sans-serif" font-size="14" font-weight="600">${txt}</text>`;
+          ${bar}
+          <circle cx="${(176 + bw).toFixed(1)}" cy="${y - 4}" r="4.5" fill="${dot}"/>
+          <text x="${(188 + bw).toFixed(1)}" y="${y + 1}" fill="#fff" font-family="IBM Plex Sans,sans-serif" font-size="14" font-weight="600">${txt}</text>`;
       }).join('')}
       <line x1="6" y1="202" x2="544" y2="202" stroke="rgba(255,255,255,0.12)"/>
       <text x="6" y="228" fill="#ffd9a0" font-family="Space Grotesk,sans-serif" font-size="13.5" font-weight="600">${sv.radArea}</text>
@@ -378,7 +384,7 @@ function renderEvidenceTab(idx) {
     const srcs = [
       [['EU ASCEND (Horizon Europe)', 'https://ascend-horizon.eu/'], ['NASA JPL', 'https://www.jpl.nasa.gov/']],
       [['Ferreira et al. (2024) GRL', 'https://doi.org/10.1029/2024GL109280'], ['NOAA CSL Stratosphere', 'https://csl.noaa.gov/']],
-      [['SpaceX Starship', 'https://www.spacex.com/vehicles/starship/'], ['NASA L1 Trajectory Basics', 'https://science.nasa.gov/solar-system/resources/basics/chapter5-1/']],
+      [['SpaceX Starship', 'https://www.spacex.com/vehicles/starship/'], ['NASA · Lagrange points', 'https://science.nasa.gov/resource/what-is-a-lagrange-point/']],
       [['NASA Psyche DSOC Mission', 'https://www.jpl.nasa.gov/missions/dsoc/']],
       [['NASA ODPO Breakup Model', 'https://orbitaldebris.jsc.nasa.gov/modeling/']],
       [['Vera C. Rubin Observatory', 'https://rubinobservatory.org/'], ['IAU CPS SatHub', 'https://cps.iau.org/']],

@@ -22,11 +22,13 @@ Psyche DSOC. Twilight optical glare ($V > 7$ for Vera C. Rubin) costs
 57.74\% net power on bare solar arrays but drops to 1.04\% with a diffuse
 dark visor. Seven standalone integer arithmetic bounds are machine-checked
 in Lean~4.33.0 with zero external dependencies, and we openly report a
-negative result retiring our own 4-bit memory radiation defense
-(\emph{ScaleGuard}) after 131,072 fault-injection trials proved it
-unnecessary under true per-tensor FP32 scales. Every numerical figure
-reproduces offline from a 105\,KB zero-import Rust/WebAssembly binary and
-an interactive explorer at \url{https://orbital-ai-walls.pages.dev}.
+negative result retiring our own 4-bit memory threshold guard
+(\emph{ScaleGuard}) after restoring NVIDIA's per-tensor FP32 scale showed
+that finite E4M3 single-bit flips remain bounded within $1.25\times$ the
+maximum block scale, leaving our threshold guard unable to detect the
+remaining in-range flips. Every orbital-model figure reproduces offline
+from a 105\,KB zero-import Rust/WebAssembly binary and an interactive
+explorer at \url{https://orbital-ai-walls.pages.dev}.
 \end{abstract}
 
 \noindent\textit{Independence statement.} This work is independent research
@@ -105,11 +107,11 @@ gigawatt-scale orbital AI compute:
   attitude-thermal frontier showing that optical glare is solvable via
   coatings (1.04\% power loss), whereas multi-tonne breakup mass
   extrapolates beyond SOCIT calibration (Section~\ref{sec:optics}).
-  \item \textbf{Formal Lean~4 bounds and open negative result.} We verify
-  seven standalone arithmetic theorems in Lean~4.33.0 (\texttt{Init} only,
-  zero \texttt{sorry}) and openly retire our own \emph{ScaleGuard-NVFP4}
-  radiation defense after 131,072 exhaustive single-bit fault-injection
-  trials under true FP32 normalization (Section~\ref{sec:formal}).
+  \item \textbf{Formal Lean~4 checks and open negative result.} We verify
+  seven standalone integer arithmetic checks in Lean~4.33.0 (\texttt{Init}
+  only, zero \texttt{sorry}) and openly retire our own
+  \emph{ScaleGuard-NVFP4} threshold guard once true per-tensor FP32
+  normalization is restored (Section~\ref{sec:formal}).
   \item \textbf{Offline deterministic reproducibility.} Every number in
   this manuscript reproduces locally from a 105,241-byte zero-import
   WebAssembly binary and 56 Rust unit tests (Section~\ref{sec:repro} and
@@ -330,10 +332,10 @@ Minimum launches over 20 years (100\,t/launch) & 645 & 1,795 \\
 Cumulative reentry mass over 20 years & 64,455\,t & 179,455\,t \\
 Alumina flux under full oxidation & 1.644\,Gg/yr & 4.578\,Gg/yr \\
 Solar array / emitting radiator area & 4.8 / 2.557\,km$^2$ & 4.8 / 2.557\,km$^2$ \\
-Optical / collision cross-section area & 6.05 / 3.025\,km$^2$ & 6.05 / 3.025\,km$^2$ \\
+Optical / collision cross-section area & 6.078 / 3.039\,km$^2$ & 6.078 / 3.039\,km$^2$ \\
 Service lost per single-object failure & 0.01\% & 1.00\% \\
 Breakup fragments ($> 10$\,cm) at 40\,kg/kW & 2,581 & 81,622 \\
-Breakup fragments ($> 10$\,cm) with ASCEND mass & 2,581 & 176,527 \\
+Breakup fragments ($> 10$\,cm) with ASCEND mass & 2,595 & 176,863 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -342,7 +344,7 @@ Table~\ref{tab:1gw} illustrates the aggregation duality at 1\,GW: holding
 solar and radiator areas fixed, aggregating from 10,000 units to 100 units
 amplifies single-event service loss by $100\times$ and single-collision
 fragments above 10\,cm by $100^{0.75} \approx 31.62\times$ at fixed
-specific mass (and $68.39\times$, reaching 176,527 fragments, under ASCEND
+specific mass (and $68.16\times$, reaching 176,863 fragments, under ASCEND
 mass scaling), while triggering an immediate optical width rejection
 ($\ge 67''$ apparent span at 550\,km).
 
@@ -432,7 +434,7 @@ they add a second radiator subsystem.
   }
   \draw[dashed, gray] (100, 0) -- (100, 1.0);
   \draw[line width=1.1pt, black] plot[smooth] coordinates {
-    (0,1.000) (25,0.903) (50,0.826) (75,0.742) (100,0.665) (125,0.596) (150,0.535) (175,0.481) (200,0.434)
+    (0,1.000) (25,0.914) (50,0.826) (75,0.742) (100,0.665) (125,0.596) (150,0.535) (175,0.481) (200,0.434)
   } node[right] {$\eta_{\mathrm{II}}=0.35$};
   \draw[line width=1.0pt, dashed, black] plot[smooth] coordinates {
     (0,1.000) (25,0.813) (50,0.670) (75,0.559) (100,0.471) (125,0.400) (150,0.343) (175,0.296) (200,0.258)
@@ -503,7 +505,7 @@ ceiling already assumes all three breakthroughs active simultaneously.}
 \toprule
 \textbf{Mitigation Preset} & \textbf{Opt.} & \textbf{JPL 34} & \textbf{JPL 59} & \textbf{ASCEND} \\
 \midrule
-Baseline (Al frame, 5-yr burnup) & 3.61 & 1.43 & 1.00 & 1.22 \\
+Baseline (Al frame, 5-yr burnup) & 3.61 & 1.43 & 0.83 & 1.22 \\
 + Carbon-fiber structure (CFRP) & 7.21 & 2.86 & 1.65 & 2.43 \\
 + Modular servicing (ORU) & 9.02 & 3.57 & 2.07 & 3.04 \\
 + All combined (CFRP + ORU + slots) & 18.04 & 7.15 & 4.13 & 6.08 \\
@@ -791,13 +793,13 @@ total collision area $A_{\mathrm{coll}} = (A_{\mathrm{pv}} +
 A_{\mathrm{rad}}/2)/2$. Catastrophic collision fragmentation at the
 40\,J/g threshold, which drives long-term orbital debris
 cascades~\cite{kessler1978}, follows the NASA Standard Breakup
-Model~\cite{johnson2001,breakup2025}:
+Model~\cite{johnson2001}:
 \begin{equation}
 \label{eq:breakup}
 N(> L_c) = 0.1\,\bigl(m_{\mathrm{target}} + m_{\mathrm{impactor}}\bigr)^{0.75}
 \,L_c^{-1.71},
 \end{equation}
-evaluated at trackable threshold $L_c = 0.10$\,m~\cite{breakup2025}.
+evaluated at trackable threshold $L_c = 0.10$\,m~\cite{johnson2001}.
 Every multi-tonne orbital AI platform is flagged with
 \texttt{beyond\_socit\_calibration = true} to note extrapolation past
 historical test masses.
@@ -923,12 +925,13 @@ NVFP4-like silent error arose from flipping a shared E4M3 block scale
 eliminated all severe errors (0/1,500 trials). However, during hostile
 cross-model auditing, we discovered that the emulation omitted NVIDIA
 Blackwell/Rubin NVFP4's mandatory global per-tensor FP32 scale factor,
-which normalizes the maximum E4M3 block scale to 448. Restoring that global
-scale and running \textbf{131,072} exhaustive single-bit fault-injection
-trials proved that finite E4M3 single-bit flips structurally cannot exceed
-$1.25\times$ the maximum block scale (\textbf{0.00\%} catastrophic spikes
-vs.\ 37--44\% unnormalized). We therefore \textbf{openly retired ScaleGuard}
-as an NVFP4 defense rather than publishing a software-emulation artifact.
+which normalizes the maximum E4M3 block scale to 448 (the largest finite
+E4M3 value). By definition of the finite E4M3 format, single-bit flips in
+an already normalized block scale structurally cannot exceed $1.25\times$
+the maximum block scale, leaving our threshold-based guard unable to detect
+the remaining in-range local jumps on smaller blocks. We therefore
+\textbf{openly retired ScaleGuard} as an NVFP4 defense rather than
+publishing an artifact of an incomplete emulation.
 
 % =========================================================================
 \section{Open Engineering Questions, Reproducibility, and AI Disclosure}
@@ -955,12 +958,12 @@ most sharply refine these bounds:
 
 \subsection{Reproducibility and Offline WASM Audit}
 
-Every figure in this paper and its interactive companion explorer
+Every orbital-model figure in this paper and its interactive companion explorer
 (\url{https://orbital-ai-walls.pages.dev}) is computed live from a single
 zero-import Rust/WebAssembly module (\texttt{web/starmind\_wasm.wasm},
 105,241 bytes), verified by 56 passing Rust tests (\texttt{cargo test
 --workspace --offline}, zero warnings) and an offline Node parity harness
-(\texttt{node verify-v2.mjs}). Full source code, Lean~4 proofs, and
+(\texttt{node verify-v2.mjs}). Full source code, Lean~4 checks, and
 reproduction scripts are MIT-licensed at
 \url{https://github.com/antoine-olivier/orbital-ai-walls}.
 
@@ -971,17 +974,17 @@ In the interest of complete scientific transparency, frontier AI models
 (Claude, Gemini, and GPT) were actively used throughout this study via the
 author's multi-model adversarial research harness (\emph{Kerval}) to assist
 with Rust/WebAssembly implementation, LaTeX typesetting, interactive WebGL2
-visualization, and eight independent hostile scientific reviews and
-counter-reviews. Crucially, no numerical result, proof, or empirical claim
-was accepted on LLM authority alone: (i)~every quantitative table and plot
-was computed deterministically by compiled Rust/WASM binaries passing 56/56
-unit tests and offline Node parity checks; (ii)~all seven formal arithmetic
-bounds were machine-checked by the Lean~4.33.0 kernel with zero
-\texttt{sorry} and zero custom axioms; (iii)~the 131,072 fault-injection
-trials retiring \emph{ScaleGuard-NVFP4} were executed locally on PyTorch
-and CUDA; and (iv)~every primary citation was verified against its
-published record. The author assumes full responsibility for all equations,
-interpretations, and remaining limitations.
+visualization, and eight hostile cross-model LLM reviews and
+counter-reviews (no human peer review has been conducted yet). Crucially,
+no numerical orbital result or formal check was accepted on LLM authority
+alone: (i)~every orbital table and plot was computed deterministically by
+compiled Rust/WASM binaries passing 56/56 unit tests and offline Node
+parity checks; (ii)~all seven standalone integer arithmetic checks were
+machine-checked by the Lean~4.33.0 kernel with zero \texttt{sorry} and zero
+custom axioms; and (iii)~bibliography metadata were checked against
+arXiv/Crossref records, with secondary summaries and unverified flight
+parameters explicitly flagged. The author assumes full responsibility for
+all equations, interpretations, and remaining limitations.
 \end{aiusedeclaration}
 
 % =========================================================================
@@ -1020,7 +1023,7 @@ L1 $\Delta v$ / $I_{\mathrm{sp}}$ / boil-off & 3,500\,m/s / 380\,s / 10\% & $4.7
 Sun--Earth L1 distance / RTT & 0.01\,AU / 9.980\,s & $1.496 \times 10^6$\,km \\
 Psyche DSOC anchor & 267\,Mbit/s at 0.2044\,AU & 111.55\,Gbit/s at L1~\cite{dsoc2023} \\
 Rubin brightness / count cap & $V > 7$ / $< 100{,}000$ obj & Rubin survey~\cite{rubin2026} \\
-NASA breakup threshold & 40\,J/g, $L_c = 0.10$\,m & Eq.~\eqref{eq:breakup}~\cite{breakup2025} \\
+NASA breakup threshold & 40\,J/g, $L_c = 0.10$\,m & Eq.~\eqref{eq:breakup}~\cite{johnson2001} \\
 \bottomrule
 \end{tabular}
 \end{table}

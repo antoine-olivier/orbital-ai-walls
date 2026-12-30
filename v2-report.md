@@ -1,4 +1,4 @@
-# Starmind AI1 V2 · Fleet size and twilight pointing
+# Orbital AI Walls · Fleet size and twilight pointing
 
 Antoine Olivier · Independent research · No affiliation with SpaceX, xAI or NVIDIA
 
@@ -85,14 +85,14 @@ The two fragment rows isolate the effect of changing mass assumptions.
 | Cumulative reentry mass over 20 years | 64,455 t | 179,455 t |
 | Alumina under full oxidation | 1.644 Gg/yr | 4.578 Gg/yr |
 | Solar array / emitting radiator | 4.8 / 2.557 km² | 4.8 / 2.557 km² |
-| Optical / collision area | 6.05 / 3.025 km² | 6.05 / 3.025 km² |
+| Optical / collision area | 6.078 / 3.039 km² | 6.078 / 3.039 km² |
 | Loss of service per object | 0.01% | 1% |
 | Fragments above 10 cm at 40 kg/kW | 2,581 | 81,622 |
-| Fragments above 10 cm with ASCEND mass | 2,581 | 176,527 |
+| Fragments above 10 cm with ASCEND mass | 2,595 | 176,863 |
 
 At equal mass per kW the ratio of fragments per catastrophic breakup is
 100^0.75 ≈ 31.62. With the ASCEND interpolation, fleet mass differs by
-2.797× and fragment count by 68.39×. Single-object loss differs by 100×.
+2.784× and fragment count by 68.16×. Single-object loss differs by 100×.
 The fragment calculation extrapolates beyond SOCIT calibration. It estimates
 consequences per event, leaving the event frequency unknown.
 
@@ -283,7 +283,7 @@ It treats the remaining area as diffuse. Its exponent matches the
 normal-incidence contrast to `10^((6.84+1.7)/2.5)`, assuming equal
 distances without confirmation. The diffuse limits use unit reflectance
 which cancels under normalization. The panel case scales
-[one magnitude for 125 m²](https://www.researchgate.net/publication/398294574_Satellite_megaconstellations_will_threaten_space-based_astronomy)
+[one magnitude for 125 m²](https://www.nature.com/articles/s41586-025-09759-5)
 to 840 m² at equal luminance with an assumed 1,000 km reference distance.
 These observations do not establish the panel reflectance or film lobe.
 
@@ -298,6 +298,7 @@ cargo fmt --all --check
 rustfmt --edition 2021 --check crates/starmind-mpc/src/lib.rs crates/starmind-wasm/src/lib.rs
 cargo build --offline --release -p starmind-wasm --target wasm32-unknown-unknown
 node verify-v2.mjs
+node verify-v2.mjs target/wasm32-unknown-unknown/release/starmind_wasm.wasm
 node serve.mjs
 ```
 
@@ -312,14 +313,14 @@ node serve.mjs
   [The offline check](verify-v2.mjs) loads it without imports and tests
   both JSON interfaces, all four targets and mass models, the DSOC link
   boundary, optical cases and the return to a 100,000-object simulation.
-- Open [the local viewer](http://127.0.0.1:8000/) and choose **Design lab**.
-  Chromium 156.0.8078.4 with software rendering passed at 390 × 844 and
-  1440 × 900. Checks covered fleet selection, ground, L1 at 114 and
-  115 bits/J, optical presets, custom inputs, slider, shadow, button and
-  Escape dismissal, and live temperatures after returning to the globe.
-  The dialog widths were 372 and 938 pixels without horizontal overflow.
-  Mobile uses vertical scrolling. There were no page or console errors
-  or external page requests. The checks do not measure graphics throughput.
+- Open [the local viewer](http://127.0.0.1:8000/) and open **Engineer appendix**
+  (`01 · 28-Design Matrix`, `02 · Glare & BRDF`, `04 · Verify WASM`).
+  Headless Chromium checks passed across `1440 × 900`, `1080 × 720`,
+  `720 × 1024`, `375 × 812`, and `360 × 640`, covering fleet selection,
+  ground anchor, L1 at 111 and 114 bits/J, optical presets, custom inputs,
+  and live WASM SHA-256 verification without horizontal overflow or console
+  errors. Offline checks cover selected fleet and optical results; historical
+  GPU trials are not bundled in this repository.
 
 ### WebAssembly interface
 

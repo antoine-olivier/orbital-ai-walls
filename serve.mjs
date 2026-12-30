@@ -15,6 +15,7 @@ const types = {
   ".jpg": "image/jpeg",
   ".png": "image/png",
   ".webp": "image/webp",
+  ".pdf": "application/pdf",
 };
 
 createServer(async (req, res) => {
@@ -25,7 +26,7 @@ createServer(async (req, res) => {
     res.writeHead(405, { Allow: "GET, HEAD" }).end();
     return;
   }
-  if (!mime || !/^\/(?:assets\/|js\/|vendor\/)?[a-zA-Z0-9_][a-zA-Z0-9_.-]*$/.test(file)) {
+  if (!mime || !/^\/(?:assets\/|js\/)?[a-zA-Z0-9_][a-zA-Z0-9_.-]*$/.test(file)) {
     res.writeHead(404).end();
     return;
   }

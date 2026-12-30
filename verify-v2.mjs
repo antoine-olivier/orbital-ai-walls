@@ -1,7 +1,8 @@
-// Run with node verify-v2.mjs. No network or third-party packages.
+// Run with node verify-v2.mjs [path/to/starmind_wasm.wasm]. No network or third-party packages.
 import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
-const bytes = await readFile(new URL("./web/starmind_wasm.wasm", import.meta.url));
+const target = process.argv[2] ?? new URL("./web/starmind_wasm.wasm", import.meta.url);
+const bytes = await readFile(target);
 const {instance: {exports: w}} = await WebAssembly.instantiate(bytes);
 const decode = new TextDecoder("utf-8", {fatal:true});
 function read(ptr) {
@@ -47,6 +48,10 @@ console.log("DSOC at 0.01 AU",r.dsoc_bps/1e9,"Gb/s");
 const [small,large] = [r.designs[8],r.designs[13]];
 assert.equal(large.unit_loss / small.unit_loss,100);
 assert.ok(Math.abs(large.mass_kg/small.mass_kg - 2.7842) < 0.001);
+assert.ok(Math.abs(small.a_opt / 1e6 - 6.0785) < 0.002);
+assert.ok(Math.abs(small.a_coll / 1e6 - 3.0392) < 0.002);
+assert.equal(Math.round(small.fragments_10cm), 2595);
+assert.equal(Math.round(large.fragments_10cm), 176863);
 // 30 deg inclined LEO adds +6 kg/kW eclipse battery+PV mass
 assert.ok(Math.abs(r.designs[6].mass_kg / r.designs[1].mass_kg - 2.553) < 0.005);
 assert.ok(Math.abs(fleet(1,3,4).designs[8].al2o3_gg_year / small.al2o3_gg_year - 5) < 1e-12);
