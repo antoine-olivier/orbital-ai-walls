@@ -68,7 +68,7 @@ b { font-weight: 640; }
   display: grid; grid-template-rows: auto 1fr auto; padding-inline: var(--pad);
 }
 .stage > .bar, .stage > .stage-title, .stage > .dash {
-  width: 100%; max-width: 1440px; margin-inline: auto;
+  width: 100%; min-width: 0; max-width: 1440px; margin-inline: auto;
 }
 .stage-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; display: block; }
 /* Shade behind the words only. */
@@ -676,10 +676,10 @@ summary::-webkit-details-marker { display: none; }
   .bar b { font-size: 14px; }
   .brand-by { font-size: 13px; }
   .bar-links {
-    flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding: 2px 8px;
-    justify-content: space-between; scrollbar-width: none;
+    flex-wrap: nowrap; gap: 6px; padding: 2px 8px; max-width: 100%;
+    justify-content: space-between;
   }
-  .bar-links::-webkit-scrollbar { display: none; }
+  #copy-link { display: none; }
   .bar .link { min-height: 36px; font-size: 12.5px; padding: 4px 2px; }
   .lang-switch { gap: 0; padding-right: 6px; }
   .lang-btn { min-height: 36px; min-width: 28px; padding: 4px 4px; font-size: 12px; }
